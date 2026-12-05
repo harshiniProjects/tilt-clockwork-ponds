@@ -2,6 +2,36 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+// Boat properties
+const boat = {
+    x: 300,
+    y: 240,
+    width: 75,
+    height: 35,
+    speed: 4
+};
+
+// Keyboard controls
+const keys = {
+    ArrowUp: false,
+    ArrowDown: false,
+    ArrowLeft: false,
+    ArrowRight: false
+};
+
+document.addEventListener("keydown", function(event) {
+    if (keys.hasOwnProperty(event.key)) {
+        event.preventDefault();
+        keys[event.key] = true;
+    }
+});
+
+document.addEventListener("keyup", function(event) {
+    if (keys.hasOwnProperty(event.key)) {
+        keys[event.key] = false;
+    }
+});
+
 // Pond background
 function drawPond() {
     ctx.fillStyle = "#318da0";
@@ -46,17 +76,33 @@ function drawPond() {
     });
 }
 
-// Boat character
-const boat = {
-    x: 300,
-    y: 240,
-    width: 75,
-    height: 35
-};
+// Boat movement
+function moveBoat() {
+    if (keys.ArrowUp) {
+        boat.y -= boat.speed;
+    }
 
+    if (keys.ArrowDown) {
+        boat.y += boat.speed;
+    }
+
+    if (keys.ArrowLeft) {
+        boat.x -= boat.speed;
+    }
+
+    if (keys.ArrowRight) {
+        boat.x += boat.speed;
+    }
+
+    // Pond boundaries
+    boat.x = Math.max(45, Math.min(canvas.width - 45, boat.x));
+    boat.y = Math.max(20, Math.min(canvas.height - 25, boat.y));
+}
+
+// Draw boat
 function drawBoat() {
 
-    // Boat shadow
+    // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.2)";
     ctx.beginPath();
     ctx.ellipse(
@@ -80,12 +126,12 @@ function drawBoat() {
     ctx.closePath();
     ctx.fill();
 
-    // Boat outline
+    // Outline
     ctx.strokeStyle = "#5b321b";
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Boat seat
+    // Seat
     ctx.fillStyle = "#e2b77a";
     ctx.fillRect(boat.x - 12, boat.y - 12, 24, 8);
 
@@ -98,12 +144,16 @@ function drawBoat() {
     ctx.stroke();
 }
 
-// Draw game
-function drawGame() {
+// Game loop
+function gameLoop() {
+    moveBoat();
+
     drawPond();
     drawBoat();
+
+    requestAnimationFrame(gameLoop);
 }
 
-drawGame();
+gameLoop();
 
-console.log("Phase 4: Boat Character Created!");
+console.log("Phase 5: Boat Movement Controls Loaded!");
