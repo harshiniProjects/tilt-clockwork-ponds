@@ -443,17 +443,44 @@ function checkGoal() {
 
 // DRAW BACKGROUND
 function drawBackground() {
-    ctx.fillStyle = "#9be7e5";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (level === 1) {
+        // LEVEL 1 - BRIGHT POND
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, "#b8f2e6");
+        gradient.addColorStop(1, "#52b9b0");
 
-    // WATER LINES
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    } else {
+        // LEVEL 2 - MOONLIGHT POND
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, "#26345c");
+        gradient.addColorStop(1, "#111b38");
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "rgba(180,210,255,0.25)";
+    }
+
+    // WATER WAVES
     ctx.lineWidth = 2;
 
-    for (let y = 40; y < canvas.height; y += 55) {
+    for (let y = 35; y < canvas.height; y += 55) {
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
+
+        for (let x = 0; x <= canvas.width; x += 10) {
+            const waveY = y + Math.sin((x + y) * 0.025) * 4;
+
+            if (x === 0) {
+                ctx.moveTo(x, waveY);
+            } else {
+                ctx.lineTo(x, waveY);
+            }
+        }
+
         ctx.stroke();
     }
 }
@@ -653,7 +680,7 @@ function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     drawBackground();
-
+drawEnvironmentDetails();
     moveBoat();
     updateObstacles();
     updateProtection();
@@ -673,4 +700,73 @@ function gameLoop() {
     drawBoat();
 
     animationId = requestAnimationFrame(gameLoop);
+}
+function drawEnvironmentDetails() {
+    // LILY PADS
+    const lilyPads = [
+        { x: 65, y: 150 },
+        { x: 500, y: 100 },
+        { x: 80, y: 370 },
+        { x: 480, y: 300 }
+    ];
+
+    lilyPads.forEach((pad, index) => {
+        ctx.beginPath();
+        ctx.ellipse(pad.x, pad.y, 22, 10, 0, 0, Math.PI * 2);
+
+        if (level === 1) {
+            ctx.fillStyle = "#238b57";
+        } else {
+            ctx.fillStyle = "#527b82";
+        }
+
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(pad.x, pad.y);
+        ctx.lineTo(pad.x + 12, pad.y - 7);
+        ctx.strokeStyle = "#b8e6a0";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // SMALL FLOWER
+        if (index % 2 === 0) {
+            ctx.beginPath();
+            ctx.arc(pad.x + 5, pad.y - 5, 4, 0, Math.PI * 2);
+            ctx.fillStyle = level === 1 ? "#fff1a8" : "#e2c7ff";
+            ctx.fill();
+        }
+    });
+
+    // FLOATING BUBBLES
+    const bubblePositions = [
+        { x: 120, y: 90 },
+        { x: 250, y: 180 },
+        { x: 400, y: 90 },
+        { x: 530, y: 220 },
+        { x: 200, y: 380 }
+    ];
+
+    bubblePositions.forEach((bubble) => {
+        ctx.beginPath();
+        ctx.arc(bubble.x, bubble.y, 4, 0, Math.PI * 2);
+        ctx.strokeStyle = level === 1
+            ? "rgba(255,255,255,0.7)"
+            : "rgba(210,220,255,0.7)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    });
+
+    // LEVEL 2 - MOON
+    if (level === 2) {
+        ctx.beginPath();
+        ctx.arc(510, 45, 19, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff0b5";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(520, 38, 17, 0, Math.PI * 2);
+        ctx.fillStyle = "#26345c";
+        ctx.fill();
+    }
 }
