@@ -9,78 +9,54 @@
 </head>
 <body>
 
-    <div class="game-container">
+    <main class="game-container">
 
         <h1>Tilt Clockwork Ponds</h1>
         <p class="subtitle">Explore the Magical Pond</p>
 
-        <div class="game-area">
-            <canvas id="gameCanvas" width="600" height="400"></canvas>
-          <div class="coin-info">
-    <h3>🪙 Coin Collection</h3>
-    <h4 id="scoreDisplay">Score: 0</h4>
-    <h4 id="coinDisplay">Coins: 0 / 5</h4>
-    <h4 id="bonusDisplay">Bonus: 0</h4>
-</div>  
-            <div class="water-info">
-    <h3>🌊 Water Current System</h3>
-    <p>Water currents can push your boat in different directions!</p>
-    <h4 id="currentStatus">Current: Active</h4>
-</div>
-            <div class="platform-info">
-    <h3>🪵 Moving Platforms</h3>
-    <p>Use moving platforms to navigate across the pond!</p>
-</div>
-<div class="collision-info">
-    <h3>🛠 Mechanical Challenge</h3>
-    <p>Avoid rotating arms and protect your boat!</p>
-    <h4 id="livesDisplay">❤️ Lives: 3</h4>
-    <h4 id="collisionStatus">Status: Safe</h4>
-</div>
+        <div class="game-wrapper">
 
-<div id="gameOverScreen" class="game-over">
-    <h2>💥 Game Over!</h2>
-    <p>Your boat has been damaged!</p>
-    <button id="playAgainBtn">Play Again</button>
-</div>
-<div class="gear-info">
-    <h3>⚙ Clockwork Mechanism</h3>
-    <p>Rotating gears are active inside the pond!</p>
-</div>
-<div class="mechanism-info">
-    <h3>⚙ Rotating Mechanisms</h3>
-    <p>Watch out for the rotating mechanical arms!</p>
-</div>
-<div id="levelMessage" class="level-message">
-    Level Completed!
-</div>
+            <canvas id="gameCanvas" width="600" height="420"></canvas>
 
-<button id="restartBtn">Restart Game</button>
+            <div id="gameOverScreen" class="game-overlay">
+                <h2>Game Over!</h2>
+                <p>Your boat lost all its lives.</p>
+                <button id="playAgainBtn">Play Again</button>
+            </div>
 
-<div class="gravity-controls">
-    <h3>Gravity Direction</h3>
-
-    <div class="control-buttons">
-        <button id="upBtn">↑ Up</button>
-        <button id="downBtn">↓ Down</button>
-        <button id="leftBtn">← Left</button>
-        <button id="rightBtn">→ Right</button>
-    </div>
-
-    <p id="gravityStatus">Gravity: Down</p>
-</div>
-
-            <p class="instruction">
-    Use Arrow Keys to Move the Boat
-</p>
         </div>
 
-        <p class="instruction">
-            Your pond adventure is waiting!
+        <div id="levelMessage" class="level-message">
+            <h2>🎉 Level Completed!</h2>
+            <p>You reached the goal!</p>
+        </div>
+
+        <button id="restartBtn" class="restart-button">
+            Play Again
+        </button>
+
+        <!-- Hidden elements required by existing JavaScript -->
+        <div class="hidden-elements">
+
+            <button id="upBtn">Up</button>
+            <button id="downBtn">Down</button>
+            <button id="leftBtn">Left</button>
+            <button id="rightBtn">Right</button>
+
+            <span id="gravityStatus">Gravity: DOWN</span>
+            <span id="currentStatus">Current: None</span>
+            <span id="livesDisplay">❤️ Lives: 3</span>
+            <span id="collisionStatus">Status: Safe</span>
+
+        </div>
+
+        <p class="controls-text">
+            Use Arrow Keys to Move Your Boat
         </p>
 
-    </div>
+    </main>
 
     <script src="script.js"></script>
+
 </body>
 </html>
