@@ -59,3 +59,41 @@ canvas {
         padding: 12px;
     }
 }
+
+.gravity-controls {
+    margin-top: 20px;
+    padding: 18px;
+    background: #d5eddb;
+    border-radius: 15px;
+}
+
+.gravity-controls h3 {
+    color: #145c46;
+    margin-bottom: 15px;
+}
+
+.control-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.control-buttons button {
+    padding: 12px 18px;
+    background: #197653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.control-buttons button:hover {
+    background: #104c38;
+}
+
+#gravityStatus {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #145c46;
+}
