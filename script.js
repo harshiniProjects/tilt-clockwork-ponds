@@ -444,28 +444,44 @@ function checkGoal() {
 // DRAW BACKGROUND
 // PHASE 21 - NEW GAME ENVIRONMENT & LEVEL THEMES
 
+// PHASE 22 - ANIMATED WATER
+
+let waterFrame = 0;
+
 function drawBackground() {
+    waterFrame += 0.035;
+
     if (level === 1) {
-        // DAY POND THEME
+        // DAY POND
         ctx.fillStyle = "#80d9e8";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // WATER WAVES
+        // ANIMATED WATER WAVES
         ctx.strokeStyle = "rgba(255,255,255,0.45)";
         ctx.lineWidth = 2;
 
         for (let y = 35; y < canvas.height; y += 55) {
             ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(canvas.width, y);
+
+            for (let x = 0; x <= canvas.width; x += 5) {
+                let waveY =
+                    y + Math.sin(x * 0.025 + waterFrame) * 4;
+
+                if (x === 0) {
+                    ctx.moveTo(x, waveY);
+                } else {
+                    ctx.lineTo(x, waveY);
+                }
+            }
+
             ctx.stroke();
         }
 
-        // LILY PADS
-        drawLilyPad(80, 100);
-        drawLilyPad(500, 120);
-        drawLilyPad(90, 350);
-        drawLilyPad(480, 300);
+        // FLOATING LILY PADS
+        drawLilyPad(80, 100, waterFrame);
+        drawLilyPad(500, 120, waterFrame + 1);
+        drawLilyPad(90, 350, waterFrame + 2);
+        drawLilyPad(480, 300, waterFrame + 3);
 
         // SUN
         ctx.beginPath();
@@ -474,6 +490,106 @@ function drawBackground() {
         ctx.fill();
 
     } else {
+        // NIGHT POND
+        ctx.fillStyle = "#25234f";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // NIGHT WATER WAVES
+        ctx.strokeStyle = "rgba(180,180,255,0.3)";
+        ctx.lineWidth = 2;
+
+        for (let y = 35; y < canvas.height; y += 55) {
+            ctx.beginPath();
+
+            for (let x = 0; x <= canvas.width; x += 5) {
+                let waveY =
+                    y + Math.sin(x * 0.025 + waterFrame) * 4;
+
+                if (x === 0) {
+                    ctx.moveTo(x, waveY);
+                } else {
+                    ctx.lineTo(x, waveY);
+                }
+            }
+
+            ctx.stroke();
+        }
+
+        // MOON
+        ctx.beginPath();
+        ctx.arc(530, 55, 23, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff3bd";
+        ctx.fill();
+
+        // TWINKLING STARS
+        drawStar(70, 50, waterFrame);
+        drawStar(180, 35, waterFrame + 1);
+        drawStar(300, 80, waterFrame + 2);
+        drawStar(420, 45, waterFrame + 3);
+        drawStar(570, 150, waterFrame + 4);
+        drawStar(100, 200, waterFrame + 5);
+        drawStar(500, 250, waterFrame + 6);
+
+        // FLOATING LILY PADS
+        drawLilyPad(80, 100, waterFrame);
+        drawLilyPad(500, 120, waterFrame + 1);
+        drawLilyPad(90, 350, waterFrame + 2);
+        drawLilyPad(480, 300, waterFrame + 3);
+    }
+}
+
+// FLOATING LILY PADS
+function drawLilyPad(x, y, offset) {
+    let floatingY = Math.sin(offset) * 4;
+
+    ctx.save();
+    ctx.translate(0, floatingY);
+
+    ctx.beginPath();
+    ctx.ellipse(x, y, 22, 11, 0, 0, Math.PI * 2);
+
+    ctx.fillStyle = level === 1 ? "#238b45" : "#386b68";
+    ctx.fill();
+
+    ctx.strokeStyle = level === 1 ? "#145d32" : "#70b9a5";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 20, y - 8);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// TWINKLING STARS
+function drawStar(x, y, offset) {
+    let brightness = 0.4 + Math.abs(Math.sin(offset)) * 0.6;
+
+    ctx.save();
+    ctx.globalAlpha = brightness;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.15)";
+    ctx.fill();
+
+    ctx.restore();
+}
+
+        // SUN
+        ctx.beginPath();
+        ctx.arc(550, 35, 18, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffdf65";
+        ctx.fill();
+
+     {
         // NIGHT POND THEME
         ctx.fillStyle = "#25234f";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -510,7 +626,7 @@ function drawBackground() {
         drawLilyPad(90, 350);
         drawLilyPad(480, 300);
     }
-}
+
 
 // LILY PAD
 function drawLilyPad(x, y) {
