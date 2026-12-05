@@ -107,6 +107,47 @@ const waterCurrents = [
     }
 ];
 
+// PHASE 16 - FLOATING OBSTACLES
+const floatingObjects = [
+    {
+        x: 120, y: 170,
+        width: 75, height: 18,
+        speedX: 1.1,
+        speedY: 0,
+        directionX: 1,
+        directionY: 1,
+        minX: 60,
+        maxX: 230,
+        minY: 100,
+        maxY: 250
+    },
+    {
+        x: 350, y: 300,
+        width: 85, height: 18,
+        speedX: 0,
+        speedY: 1.2,
+        directionX: 1,
+        directionY: 1,
+        minX: 280,
+        maxX: 470,
+        minY: 180,
+        maxY: 360
+    },
+    {
+        x: 420, y: 70,
+        width: 65,
+        height: 18,
+        speedX: 0.9,
+        speedY: 0.6,
+        directionX: -1,
+        directionY: 1,
+        minX: 300,
+        maxX: 500,
+        minY: 40,
+        maxY: 140
+    }
+];
+
 // WATER ANIMATION
 let waterOffset = 0;
 
@@ -184,16 +225,14 @@ function drawPond() {
 function drawBoundary() {
     ctx.strokeStyle = "#174e46";
     ctx.lineWidth = 12;
-
     ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
 
     ctx.strokeStyle = "#a5d6a7";
     ctx.lineWidth = 3;
-
     ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
 }
 
-// PHASE 15 - DRAW WATER CURRENT ZONES
+// DRAW WATER CURRENT ZONES
 function drawWaterCurrents() {
     waterCurrents.forEach(current => {
         ctx.fillStyle = current.color;
@@ -205,7 +244,6 @@ function drawWaterCurrents() {
             current.height
         );
 
-        // Animated flow arrows
         ctx.save();
 
         ctx.beginPath();
@@ -237,10 +275,7 @@ function drawWaterCurrents() {
             ctx.translate(px, py);
 
             if (horizontal) {
-                ctx.translate(
-                    direction * offset,
-                    0
-                );
+                ctx.translate(direction * offset, 0);
 
                 ctx.beginPath();
                 ctx.moveTo(-8, -6);
@@ -248,10 +283,7 @@ function drawWaterCurrents() {
                 ctx.lineTo(-8, 6);
                 ctx.stroke();
             } else {
-                ctx.translate(
-                    0,
-                    direction * offset
-                );
+                ctx.translate(0, direction * offset);
 
                 ctx.beginPath();
                 ctx.moveTo(-6, -8);
@@ -290,7 +322,6 @@ function applyWaterCurrent() {
         if (inside) {
             boat.velocityX += current.forceX;
             boat.velocityY += current.forceY;
-
             currentName = current.name;
         }
     });
@@ -310,14 +341,12 @@ function drawGoal() {
     ctx.fillStyle = "#145c46";
     ctx.font = "bold 13px Arial";
     ctx.textAlign = "center";
-
     ctx.fillText("GOAL", goal.x, goal.y + 5);
 }
 
 // GEARS
 function drawGear(gear) {
     ctx.save();
-
     ctx.translate(gear.x, gear.y);
     ctx.rotate(gear.angle);
 
@@ -326,15 +355,12 @@ function drawGear(gear) {
     for (let i = 0; i < gear.teeth; i++) {
         ctx.save();
         ctx.rotate((Math.PI * 2 / gear.teeth) * i);
-
         ctx.fillRect(-6, -gear.radius - 6, 12, 12);
-
         ctx.restore();
     }
 
     ctx.beginPath();
     ctx.arc(0, 0, gear.radius, 0, Math.PI * 2);
-
     ctx.fillStyle = "#d69b4d";
     ctx.fill();
 
@@ -344,13 +370,11 @@ function drawGear(gear) {
 
     ctx.beginPath();
     ctx.arc(0, 0, gear.radius * 0.55, 0, Math.PI * 2);
-
     ctx.fillStyle = "#9b632c";
     ctx.fill();
 
     ctx.beginPath();
     ctx.arc(0, 0, 6, 0, Math.PI * 2);
-
     ctx.fillStyle = "#3d5260";
     ctx.fill();
 
@@ -366,7 +390,6 @@ function updateGears() {
 // ROTATING MECHANISMS
 function drawMechanism(mechanism) {
     ctx.save();
-
     ctx.translate(mechanism.x, mechanism.y);
     ctx.rotate(mechanism.angle);
 
@@ -391,7 +414,6 @@ function drawMechanism(mechanism) {
 
     ctx.beginPath();
     ctx.arc(0, 0, 13, 0, Math.PI * 2);
-
     ctx.fillStyle = "#d8d8d8";
     ctx.fill();
 
@@ -487,6 +509,155 @@ function checkPlatformCollision() {
 
             if (platform.axis === "y") {
                 boat.y += platform.speed * platform.direction;
+            }
+        }
+    });
+}
+
+// PHASE 16 - DRAW FLOATING OBJECTS
+function drawFloatingObjects() {
+    floatingObjects.forEach(object => {
+        ctx.save();
+
+        // Log shadow
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        ctx.beginPath();
+        ctx.ellipse(
+            object.x + object.width / 2,
+            object.y + object.height + 5,
+            object.width / 2,
+            7,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Wooden log
+        ctx.fillStyle = "#9b6338";
+        ctx.fillRect(
+            object.x,
+            object.y,
+            object.width,
+            object.height
+        );
+
+        // Log outline
+        ctx.strokeStyle = "#58351f";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(
+            object.x,
+            object.y,
+            object.width,
+            object.height
+        );
+
+        // Wood lines
+        ctx.strokeStyle = "#d49a62";
+        ctx.lineWidth = 2;
+
+        for (let i = 1; i < 4; i++) {
+            const lineX = object.x + i * (object.width / 4);
+
+            ctx.beginPath();
+            ctx.moveTo(lineX, object.y + 3);
+            ctx.lineTo(lineX, object.y + object.height - 3);
+            ctx.stroke();
+        }
+
+        // Log ends
+        ctx.fillStyle = "#754523";
+
+        ctx.beginPath();
+        ctx.ellipse(
+            object.x + 5,
+            object.y + object.height / 2,
+            5,
+            object.height / 2,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(
+            object.x + object.width - 5,
+            object.y + object.height / 2,
+            5,
+            object.height / 2,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.restore();
+    });
+}
+
+// PHASE 16 - UPDATE FLOATING OBJECTS
+function updateFloatingObjects() {
+    floatingObjects.forEach(object => {
+        object.x += object.speedX * object.directionX;
+        object.y += object.speedY * object.directionY;
+
+        if (object.x <= object.minX || object.x + object.width >= object.maxX) {
+            object.directionX *= -1;
+        }
+
+        if (object.y <= object.minY || object.y + object.height >= object.maxY) {
+            object.directionY *= -1;
+        }
+    });
+}
+
+// PHASE 16 - FLOATING OBJECT COLLISION
+function checkFloatingObjectCollision() {
+    floatingObjects.forEach(object => {
+        const boatLeft = boat.x - 35;
+        const boatRight = boat.x + 35;
+        const boatTop = boat.y - 12;
+        const boatBottom = boat.y + 15;
+
+        const objectLeft = object.x;
+        const objectRight = object.x + object.width;
+        const objectTop = object.y;
+        const objectBottom = object.y + object.height;
+
+        const collision =
+            boatRight > objectLeft &&
+            boatLeft < objectRight &&
+            boatBottom > objectTop &&
+            boatTop < objectBottom;
+
+        if (collision && !invincible) {
+            damageBoat();
+
+            if (!gameOver) {
+                // Bounce boat away from the log
+                const overlapX = Math.min(
+                    boatRight - objectLeft,
+                    objectRight - boatLeft
+                );
+
+                const overlapY = Math.min(
+                    boatBottom - objectTop,
+                    objectBottom - boatTop
+                );
+
+                if (overlapX < overlapY) {
+                    boat.velocityX = boat.x < object.x + object.width / 2
+                        ? -3.5
+                        : 3.5;
+                } else {
+                    boat.velocityY = boat.y < object.y + object.height / 2
+                        ? -3.5
+                        : 3.5;
+                }
+
+                boat.velocityX *= 0.8;
+                boat.velocityY *= 0.8;
             }
         }
     });
@@ -666,7 +837,6 @@ function resetGame() {
     gameOver = false;
 
     gravity.direction = "down";
-
     waterOffset = 0;
 
     gears.forEach(item => item.angle = 0);
@@ -680,6 +850,22 @@ function resetGame() {
 
     platforms[2].x = 180;
     platforms[2].direction = 1;
+
+    // Reset floating objects
+    floatingObjects[0].x = 120;
+    floatingObjects[0].y = 170;
+    floatingObjects[0].directionX = 1;
+    floatingObjects[0].directionY = 1;
+
+    floatingObjects[1].x = 350;
+    floatingObjects[1].y = 300;
+    floatingObjects[1].directionX = 1;
+    floatingObjects[1].directionY = 1;
+
+    floatingObjects[2].x = 420;
+    floatingObjects[2].y = 70;
+    floatingObjects[2].directionX = -1;
+    floatingObjects[2].directionY = 1;
 
     document.getElementById("gravityStatus").textContent = "Gravity: DOWN";
     document.getElementById("livesDisplay").textContent = "❤️ Lives: 3";
@@ -707,8 +893,10 @@ function gameLoop() {
         applyWaterCurrent();
 
         updatePlatforms();
-
         checkPlatformCollision();
+
+        updateFloatingObjects();
+        checkFloatingObjectCollision();
 
         checkMechanismCollision();
 
@@ -717,26 +905,21 @@ function gameLoop() {
         checkGoal();
 
         updateGears();
-
         updateMechanisms();
-
         updateWaterCurrents();
     }
 
     drawPond();
-
     drawWaterCurrents();
-
     drawBoundary();
 
     drawPlatforms();
+    drawFloatingObjects();
 
     gears.forEach(drawGear);
-
     mechanisms.forEach(drawMechanism);
 
     drawGoal();
-
     drawBoat();
 
     requestAnimationFrame(gameLoop);
@@ -745,4 +928,4 @@ function gameLoop() {
 // START GAME
 gameLoop();
 
-console.log("Phase 15: Water Current & Flow Mechanics Loaded!");
+console.log("Phase 16: Floating Obstacles & Moving Objects Loaded!");
