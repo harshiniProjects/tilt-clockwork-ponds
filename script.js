@@ -2,11 +2,13 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+// SCREENS
 const homeScreen = document.getElementById("homeScreen");
 const gameScreen = document.getElementById("gameScreen");
 const resultScreen = document.getElementById("resultScreen");
 const instructionBox = document.getElementById("instructionBox");
 
+// BUTTONS
 const startBtn = document.getElementById("startBtn");
 const instructionsBtn = document.getElementById("instructionsBtn");
 const closeInstructionsBtn = document.getElementById("closeInstructionsBtn");
@@ -14,6 +16,7 @@ const restartBtn = document.getElementById("restartBtn");
 const playAgainBtn = document.getElementById("playAgainBtn");
 const homeBtn = document.getElementById("homeBtn");
 
+// DISPLAYS
 const livesDisplay = document.getElementById("livesDisplay");
 const timerDisplay = document.getElementById("timerDisplay");
 const scoreDisplay = document.getElementById("scoreDisplay");
@@ -21,12 +24,15 @@ const resultTitle = document.getElementById("resultTitle");
 const resultMessage = document.getElementById("resultMessage");
 const finalScore = document.getElementById("finalScore");
 
+// GAME VARIABLES
 let level = 1;
 let score = 0;
 let lives = 3;
 let time = 60;
 
 let gameRunning = false;
+let isPaused = false;
+
 let animationId = null;
 let timerInterval = null;
 
@@ -59,12 +65,18 @@ let coins = [];
 let powerUps = [];
 let obstacles = [];
 
-// KEYBOARD CONTROLS
+// KEYBOARD
 document.addEventListener("keydown", (event) => {
-    keys[event.key.toLowerCase()] = true;
+    const key = event.key.toLowerCase();
 
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(event.key.toLowerCase())) {
+    keys[key] = true;
+
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
         event.preventDefault();
+    }
+
+    if (key === "p" && gameRunning) {
+        togglePause();
     }
 });
 
@@ -124,7 +136,95 @@ function createLevel(currentLevel) {
     updateDisplays();
 }
 
-// BUTTONS
+// CREATE PAUSE SCREEN
+const pauseOverlay = document.createElement("div");
+
+pauseOverlay.id = "pauseOverlay";
+pauseOverlay.style.cssText = `
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 25, 55, 0.95);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    z-index: 10;
+    min-width: 220px;
+`;
+
+pauseOverlay.innerHTML = `
+    <h2 style="margin-top:0;">Game Paused</h2>
+    <p>Your game is safely paused.</p>
+    <button id="resumeBtn" style="
+        padding: 12px 25px;
+        background: #20a45b;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+    ">Resume</button>
+`;
+
+gameScreen.style.position = "relative";
+gameScreen.appendChild(pauseOverlay);
+
+document.getElementById("resumeBtn").addEventListener("click", resumeGame);
+
+// PAUSE BUTTON
+let pauseBtn = document.getElementById("pauseBtn");
+
+if (!pauseBtn) {
+    pauseBtn = document.createElement("button");
+    pauseBtn.id = "pauseBtn";
+    pauseBtn.textContent = "⏸ Pause";
+    pauseBtn.style.cssText = `
+        padding: 8px 15px;
+        border: none;
+        border-radius: 7px;
+        background: #34495e;
+        color: white;
+        cursor: pointer;
+        margin: 5px;
+    `;
+
+    gameScreen.insertBefore(pauseBtn, canvas);
+}
+
+pauseBtn.addEventListener("click", togglePause);
+
+// NEXT LEVEL BUTTON
+let nextLevelBtn = document.getElementById("nextLevelBtn");
+
+if (!nextLevelBtn) {
+    nextLevelBtn = document.createElement("button");
+    nextLevelBtn.id = "nextLevelBtn";
+    nextLevelBtn.textContent = "Next Level";
+    nextLevelBtn.style.cssText = `
+        padding: 12px 25px;
+        margin: 10px;
+        border: none;
+        border-radius: 8px;
+        background: #168b65;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    `;
+
+    resultScreen.appendChild(nextLevelBtn);
+}
+
+nextLevelBtn.addEventListener("click", () => {
+    if (level === 1) {
+        level = 2;
+        startGame();
+    }
+});
+
+// BUTTON EVENTS
 startBtn.addEventListener("click", () => {
     level = 1;
     score = 0;
@@ -156,31 +256,6 @@ playAgainBtn.addEventListener("click", () => {
 
 homeBtn.addEventListener("click", goHome);
 
-// NEXT LEVEL BUTTON
-let nextLevelBtn = document.getElementById("nextLevelBtn");
-
-if (!nextLevelBtn) {
-    nextLevelBtn = document.createElement("button");
-    nextLevelBtn.id = "nextLevelBtn";
-    nextLevelBtn.textContent = "Next Level";
-    nextLevelBtn.style.padding = "12px 25px";
-    nextLevelBtn.style.margin = "10px";
-    nextLevelBtn.style.border = "none";
-    nextLevelBtn.style.borderRadius = "8px";
-    nextLevelBtn.style.background = "#168b65";
-    nextLevelBtn.style.color = "white";
-    nextLevelBtn.style.fontSize = "16px";
-    nextLevelBtn.style.cursor = "pointer";
-    resultScreen.appendChild(nextLevelBtn);
-}
-
-nextLevelBtn.addEventListener("click", () => {
-    if (level === 1) {
-        level = 2;
-        startGame();
-    }
-});
-
 // START GAME
 function startGame() {
     clearInterval(timerInterval);
@@ -195,18 +270,19 @@ function startGame() {
     resultScreen.style.display = "none";
     gameScreen.style.display = "block";
 
-    if (instructionBox) {
-        instructionBox.style.display = "none";
-    }
-
+    instructionBox.style.display = "none";
+    pauseOverlay.style.display = "none";
     nextLevelBtn.style.display = "none";
+    pauseBtn.style.display = "inline-block";
+
     gameRunning = true;
+    isPaused = false;
 
     updateDisplays();
     gameLoop();
 
     timerInterval = setInterval(() => {
-        if (!gameRunning) return;
+        if (!gameRunning || isPaused) return;
 
         time--;
         updateDisplays();
@@ -215,6 +291,41 @@ function startGame() {
             endGame(false, "Time is up! Try again.");
         }
     }, 1000);
+}
+
+// PAUSE GAME
+function togglePause() {
+    if (!gameRunning) return;
+
+    if (isPaused) {
+        resumeGame();
+    } else {
+        pauseGame();
+    }
+}
+
+function pauseGame() {
+    if (!gameRunning || isPaused) return;
+
+    isPaused = true;
+
+    pauseOverlay.style.display = "block";
+    pauseBtn.textContent = "▶ Resume";
+
+    Object.keys(keys).forEach(key => {
+        keys[key] = false;
+    });
+}
+
+function resumeGame() {
+    if (!gameRunning || !isPaused) return;
+
+    isPaused = false;
+
+    pauseOverlay.style.display = "none";
+    pauseBtn.textContent = "⏸ Pause";
+
+    gameLoop();
 }
 
 // DISPLAY
@@ -231,9 +342,7 @@ function updateDisplays() {
         levelDisplay.style.marginLeft = "12px";
         levelDisplay.style.fontWeight = "bold";
 
-        if (livesDisplay.parentElement) {
-            livesDisplay.parentElement.appendChild(levelDisplay);
-        }
+        livesDisplay.parentElement.appendChild(levelDisplay);
     }
 
     levelDisplay.textContent = "Level: " + level;
@@ -250,17 +359,17 @@ function moveBoat() {
     boat.y = Math.max(0, Math.min(canvas.height - boat.height, boat.y));
 }
 
-// PARTICLE SYSTEM
+// PARTICLES
 function createParticles(x, y, color, count = 12) {
     for (let i = 0; i < count; i++) {
         particles.push({
-            x: x,
-            y: y,
+            x,
+            y,
             vx: (Math.random() - 0.5) * 5,
             vy: (Math.random() - 0.5) * 5,
             size: Math.random() * 4 + 2,
             life: 35,
-            color: color
+            color
         });
     }
 }
@@ -281,10 +390,9 @@ function updateParticles() {
 }
 
 function drawParticles() {
-    particles.forEach((p) => {
+    particles.forEach(p => {
         ctx.globalAlpha = p.life / 35;
         ctx.fillStyle = p.color;
-
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -295,7 +403,7 @@ function drawParticles() {
 
 // OBSTACLES
 function updateObstacles() {
-    obstacles.forEach((obstacle) => {
+    obstacles.forEach(obstacle => {
         obstacle.x += obstacle.speed * obstacle.direction;
 
         if (obstacle.x <= obstacle.min || obstacle.x + obstacle.width >= obstacle.max) {
@@ -349,7 +457,7 @@ function checkCollision() {
 
 // COINS
 function collectCoins() {
-    coins.forEach((coin) => {
+    coins.forEach(coin => {
         if (coin.collected) return;
 
         const distance = Math.hypot(
@@ -360,13 +468,12 @@ function collectCoins() {
         if (distance < 22) {
             coin.collected = true;
             score += 10;
-
             createParticles(coin.x, coin.y, "#ffd700", 18);
             updateDisplays();
         }
     });
 
-    if (coins.every((coin) => coin.collected) && !allCoinsBonusGiven) {
+    if (coins.every(coin => coin.collected) && !allCoinsBonusGiven) {
         score += 20;
         allCoinsBonusGiven = true;
         updateDisplays();
@@ -375,7 +482,7 @@ function collectCoins() {
 
 // POWER UPS
 function collectPowerUps() {
-    powerUps.forEach((power) => {
+    powerUps.forEach(power => {
         if (power.collected) return;
 
         const distance = Math.hypot(
@@ -441,12 +548,7 @@ function checkGoal() {
 function drawBackground() {
     waterFrame += 0.035;
 
-    if (level === 1) {
-        ctx.fillStyle = "#80d9e8";
-    } else {
-        ctx.fillStyle = "#25234f";
-    }
-
+    ctx.fillStyle = level === 1 ? "#80d9e8" : "#25234f";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.strokeStyle = level === 1
@@ -494,7 +596,6 @@ function drawBackground() {
     }
 }
 
-// LILY PADS
 function drawLilyPad(x, y, offset) {
     const floatingY = Math.sin(offset) * 4;
 
@@ -518,7 +619,6 @@ function drawLilyPad(x, y, offset) {
     ctx.restore();
 }
 
-// STARS
 function drawStar(x, y, offset) {
     const brightness = 0.4 + Math.abs(Math.sin(offset)) * 0.6;
 
@@ -533,7 +633,7 @@ function drawStar(x, y, offset) {
     ctx.restore();
 }
 
-// BOAT
+// BOAT DRAW
 function drawBoat() {
     ctx.save();
 
@@ -601,7 +701,7 @@ function drawGoal() {
 
 // COINS DRAW
 function drawCoins() {
-    coins.forEach((coin) => {
+    coins.forEach(coin => {
         if (coin.collected) return;
 
         ctx.beginPath();
@@ -616,7 +716,7 @@ function drawCoins() {
 
 // POWER UPS DRAW
 function drawPowerUps() {
-    powerUps.forEach((power) => {
+    powerUps.forEach(power => {
         if (power.collected) return;
 
         ctx.beginPath();
@@ -640,7 +740,7 @@ function drawPowerUps() {
 
 // OBSTACLES DRAW
 function drawObstacles() {
-    obstacles.forEach((obstacle) => {
+    obstacles.forEach(obstacle => {
         ctx.fillStyle = "#654321";
         ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
 
@@ -654,11 +754,16 @@ function endGame(won, message) {
     if (!gameRunning) return;
 
     gameRunning = false;
+    isPaused = false;
+
     clearInterval(timerInterval);
 
     if (animationId !== null) {
         cancelAnimationFrame(animationId);
     }
+
+    pauseOverlay.style.display = "none";
+    pauseBtn.style.display = "none";
 
     gameScreen.style.display = "none";
     resultScreen.style.display = "block";
@@ -669,18 +774,20 @@ function endGame(won, message) {
 
     nextLevelBtn.style.display =
         won && level === 1 ? "inline-block" : "none";
-
-    playAgainBtn.style.display = "inline-block";
 }
 
 // HOME
 function goHome() {
     gameRunning = false;
+    isPaused = false;
+
     clearInterval(timerInterval);
 
     if (animationId !== null) {
         cancelAnimationFrame(animationId);
     }
+
+    pauseOverlay.style.display = "none";
 
     resultScreen.style.display = "none";
     gameScreen.style.display = "none";
@@ -691,7 +798,7 @@ function goHome() {
 
 // MAIN GAME LOOP
 function gameLoop() {
-    if (!gameRunning) return;
+    if (!gameRunning || isPaused) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -701,7 +808,6 @@ function gameLoop() {
     updateObstacles();
     updateProtection();
 
-    // BOAT SPLASH PARTICLES
     if (Math.random() < 0.25) {
         createParticles(
             boat.x + boat.width / 2,
