@@ -10,42 +10,48 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    background: linear-gradient(135deg, #102b46, #176b78);
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #142d3b, #193d50, #172b46);
     color: white;
 }
 
 .game-container {
-    width: 100%;
-    max-width: 700px;
+    width: min(95%, 750px);
+    padding: 20px;
     text-align: center;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 25px;
+    background: rgba(255, 255, 255, 0.10);
     border-radius: 18px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
 }
 
-.screen h1 {
+.screen {
+    width: 100%;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.home-screen {
+    padding: 55px 15px;
+}
+
+.home-screen h1 {
     font-size: 32px;
     margin-bottom: 18px;
 }
 
-.screen h2 {
-    margin-bottom: 15px;
-}
-
-.screen p {
-    margin: 12px 0;
-    line-height: 1.5;
+.home-screen p {
+    margin-bottom: 28px;
+    color: #d8f5ff;
 }
 
 button {
-    padding: 12px 24px;
-    margin: 8px;
     border: none;
-    border-radius: 8px;
-    background: #20a45b;
+    border-radius: 9px;
+    padding: 12px 24px;
+    margin: 7px;
+    background: #16a36a;
     color: white;
     font-size: 16px;
     font-weight: bold;
@@ -54,33 +60,27 @@ button {
 }
 
 button:hover {
-    background: #168448;
     transform: translateY(-2px);
+    filter: brightness(1.12);
 }
 
 .secondary-btn {
-    background: #40566d;
+    background: #355b78;
 }
 
-.secondary-btn:hover {
-    background: #304458;
-}
-
-.game-info {
+.game-header {
     display: flex;
     justify-content: space-around;
     flex-wrap: wrap;
     gap: 10px;
-    margin: 15px 0;
-    padding: 12px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 10px;
+    margin-bottom: 10px;
     font-weight: bold;
+    color: #ffffff;
 }
 
 .pause-btn {
-    background: #40566d;
-    margin-bottom: 12px;
+    background: #354b68;
+    margin: 5px 0 10px;
 }
 
 #gameCanvas {
@@ -88,64 +88,66 @@ button:hover {
     width: 100%;
     max-width: 600px;
     height: auto;
-    margin: 0 auto;
-    border: 3px solid white;
-    border-radius: 10px;
+    margin: auto;
+    border: 4px solid #d5f8ff;
+    border-radius: 12px;
     background: #80d9e8;
 }
 
-.controls-text {
+.controls {
+    margin-top: 10px;
     font-size: 13px;
-    opacity: 0.8;
+    color: #d9f5ff;
 }
 
-.modal {
-    display: none;
+.modal,
+.overlay {
     position: fixed;
     inset: 0;
     z-index: 20;
-    background: rgba(0, 0, 0, 0.75);
+    display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 15px;
+    background: rgba(0,0,0,0.75);
 }
 
-.modal-content {
-    max-width: 430px;
-    width: 100%;
+.modal-content,
+.overlay-box {
+    width: min(100%, 430px);
     padding: 25px;
     border-radius: 15px;
-    background: #203d50;
-    text-align: center;
+    background: #173c55;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
 }
 
-.modal-content h2 {
-    margin-bottom: 15px;
+.modal-content h2,
+.overlay-box h2 {
+    margin-bottom: 18px;
+    color: #ffe58a;
 }
 
 .modal-content p {
-    margin: 9px 0;
+    text-align: left;
+    margin: 12px 0;
+    line-height: 1.4;
 }
 
-#resultScreen {
-    padding: 20px 0;
+.result-screen {
+    padding: 35px 10px;
 }
 
-#resultTitle {
-    color: #ffdf65;
+.result-screen h1 {
+    margin-bottom: 20px;
+    color: #ffe58a;
+}
+
+.result-screen p {
+    margin: 15px 0;
 }
 
 #finalScore {
-    color: #80e5b0;
-    margin: 20px 0;
-}
-
-#nextLevelBtn {
-    background: #d69b17;
-}
-
-#nextLevelBtn:hover {
-    background: #b9810e;
+    color: #9fffc8;
 }
 
 @media (max-width: 500px) {
@@ -153,16 +155,16 @@ button:hover {
         padding: 12px;
     }
 
-    .screen h1 {
+    .home-screen h1 {
         font-size: 24px;
     }
 
-    .game-info {
+    .game-header {
         font-size: 13px;
     }
 
     button {
-        padding: 10px 16px;
         font-size: 14px;
+        padding: 10px 17px;
     }
 }
