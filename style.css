@@ -6,90 +6,56 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, #123c35, #267c69, #a1c9a5);
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #123c35, #267c69);
 }
 
-.home-screen {
-    width: 90%;
-    max-width: 650px;
-    padding: 45px 25px;
+.game-container {
+    width: 95%;
+    max-width: 750px;
+    padding: 25px;
     text-align: center;
-    background: rgba(235, 255, 239, 0.95);
-    border-radius: 25px;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.3);
-}
-
-.pond-icon {
-    font-size: 55px;
-    margin-bottom: 15px;
+    background: #e8f5e9;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
 }
 
 h1 {
     color: #145c46;
-    font-size: 36px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .subtitle {
     color: #53766a;
-    margin-bottom: 30px;
-    font-size: 17px;
+    margin-bottom: 20px;
 }
 
-.menu-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    max-width: 230px;
-    margin: auto;
-}
-
-button {
-    padding: 14px;
-    border: none;
-    border-radius: 12px;
-    background: #197653;
-    color: white;
-    font-size: 17px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-button:hover {
-    background: #104c38;
-    transform: scale(1.05);
-}
-
-.instructions {
-    display: none;
-    margin-top: 25px;
-    padding: 20px;
-    background: #d5eddb;
+.game-area {
+    width: 100%;
+    overflow: hidden;
+    border: 6px solid #8b633e;
     border-radius: 15px;
+    background: #277d91;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.instruction {
+    margin-top: 18px;
     color: #285b45;
-}
-
-.instructions h2 {
-    margin-bottom: 12px;
-}
-
-.instructions p {
-    margin: 8px 0;
-}
-
-.footer {
-    margin-top: 30px;
-    color: #53766a;
     font-weight: bold;
 }
 
 @media (max-width: 500px) {
-    h1 {
-        font-size: 27px;
+    .game-container {
+        padding: 12px;
     }
 }
