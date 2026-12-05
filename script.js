@@ -14,7 +14,6 @@ const boat = {
 
 const gravity = {
     force: 0.12,
-    maxSpeed: 3,
     direction: "down"
 };
 
@@ -25,6 +24,7 @@ const keys = {
     ArrowRight: false
 };
 
+// Keyboard controls
 document.addEventListener("keydown", function(event) {
     if (keys.hasOwnProperty(event.key)) {
         event.preventDefault();
@@ -38,7 +38,7 @@ document.addEventListener("keyup", function(event) {
     }
 });
 
-// Change gravity
+// Gravity controls
 function changeGravity(direction) {
     gravity.direction = direction;
 
@@ -46,29 +46,27 @@ function changeGravity(direction) {
         "Gravity: " + direction.toUpperCase();
 }
 
-// Gravity buttons
 document.getElementById("upBtn").addEventListener("click", () => changeGravity("up"));
 document.getElementById("downBtn").addEventListener("click", () => changeGravity("down"));
 document.getElementById("leftBtn").addEventListener("click", () => changeGravity("left"));
 document.getElementById("rightBtn").addEventListener("click", () => changeGravity("right"));
 
-// Pond background
+// Draw pond
 function drawPond() {
     ctx.fillStyle = "#318da0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // Water ripples
     ctx.strokeStyle = "rgba(255,255,255,0.25)";
 
     for (let i = 0; i < 12; i++) {
         ctx.beginPath();
-        ctx.ellipse(
-            50 + i * 45,
-            50 + (i % 5) * 65,
-            18, 7, 0, 0, Math.PI * 2
-        );
+        ctx.ellipse(50 + i * 45, 50 + (i % 5) * 65,
+            18, 7, 0, 0, Math.PI * 2);
         ctx.stroke();
     }
 
+    // Lily pads
     const lilyPads = [
         { x: 100, y: 100 },
         { x: 280, y: 180 },
@@ -86,7 +84,18 @@ function drawPond() {
     });
 }
 
-// Apply gravity
+// Draw pond boundary
+function drawBoundary() {
+    ctx.strokeStyle = "#174e46";
+    ctx.lineWidth = 12;
+    ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+
+    ctx.strokeStyle = "#a5d6a7";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+}
+
+// Gravity physics
 function applyGravity() {
     if (gravity.direction === "down") {
         boat.velocityY += gravity.force;
@@ -105,10 +114,8 @@ function applyGravity() {
     }
 }
 
-// Smooth movement
+// Movement
 function moveBoat() {
-
-    // Keyboard acceleration
     if (keys.ArrowUp) boat.velocityY -= boat.speed;
     if (keys.ArrowDown) boat.velocityY += boat.speed;
     if (keys.ArrowLeft) boat.velocityX -= boat.speed;
@@ -126,14 +133,29 @@ function moveBoat() {
     boat.x += boat.velocityX;
     boat.y += boat.velocityY;
 
-    // Boundary collision
-    if (boat.x < 45 || boat.x > canvas.width - 45) {
-        boat.x = Math.max(45, Math.min(canvas.width - 45, boat.x));
+    // Boundary collision detection
+    const left = 52;
+    const right = canvas.width - 52;
+    const top = 35;
+    const bottom = canvas.height - 40;
+
+    if (boat.x < left) {
+        boat.x = left;
         boat.velocityX = 0;
     }
 
-    if (boat.y < 20 || boat.y > canvas.height - 25) {
-        boat.y = Math.max(20, Math.min(canvas.height - 25, boat.y));
+    if (boat.x > right) {
+        boat.x = right;
+        boat.velocityX = 0;
+    }
+
+    if (boat.y < top) {
+        boat.y = top;
+        boat.velocityY = 0;
+    }
+
+    if (boat.y > bottom) {
+        boat.y = bottom;
         boat.velocityY = 0;
     }
 }
@@ -142,7 +164,8 @@ function moveBoat() {
 function drawBoat() {
     ctx.fillStyle = "rgba(0,0,0,0.2)";
     ctx.beginPath();
-    ctx.ellipse(boat.x, boat.y + 12, 42, 15, 0, 0, Math.PI * 2);
+    ctx.ellipse(boat.x, boat.y + 12, 42, 15,
+        0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#9b572b";
@@ -168,6 +191,7 @@ function gameLoop() {
     moveBoat();
 
     drawPond();
+    drawBoundary();
     drawBoat();
 
     requestAnimationFrame(gameLoop);
@@ -175,4 +199,4 @@ function gameLoop() {
 
 gameLoop();
 
-console.log("Phase 8: Smooth Boat Physics Loaded!");
+console.log("Phase 9: Pond Boundary and Collision System Loaded!");
