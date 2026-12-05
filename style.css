@@ -220,3 +220,22 @@ canvas {
 .water-info h4 {
     margin-top: 8px;
 }
+.coin-info {
+    background: #fff3cd;
+    color: #704b12;
+    padding: 12px 18px;
+    margin: 15px auto;
+    border: 2px solid #d69b24;
+    border-radius: 12px;
+    max-width: 250px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.coin-info h3 {
+    margin: 5px 0 10px;
+}
+
+.coin-info h4 {
+    margin: 7px 0;
+}
