@@ -30,7 +30,7 @@ const resultMessage = document.getElementById("resultMessage");
 const finalScore = document.getElementById("finalScore");
 const coinSummary = document.getElementById("coinSummary");
 
-// GAME STATE
+// GAME VARIABLES
 let level = 1;
 let score = 0;
 let lives = 3;
@@ -47,6 +47,7 @@ let shieldTime = 0;
 let speedTime = 0;
 let hitCooldown = 0;
 let waterFrame = 0;
+
 let particles = [];
 let allCoinsBonusGiven = false;
 
@@ -81,7 +82,7 @@ closeInstructionsBtn.addEventListener("click", () => {
 });
 
 // KEYBOARD
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
 
     if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
@@ -95,11 +96,11 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-document.addEventListener("keyup", (event) => {
+document.addEventListener("keyup", event => {
     keys[event.key.toLowerCase()] = false;
 });
 
-// START BUTTONS
+// BUTTONS
 startBtn.addEventListener("click", () => {
     level = 1;
     score = 0;
@@ -127,39 +128,54 @@ quitBtn.addEventListener("click", goHome);
 pauseBtn.addEventListener("click", togglePause);
 resumeBtn.addEventListener("click", resumeGame);
 
-// CREATE LEVEL
+// CREATE OBSTACLE
+function makeObstacle(x, y, w, h, speed, min, max, movement) {
+    return {
+        x, y, w, h, speed,
+        min, max,
+        direction: 1,
+        movement,
+        originalX: x,
+        originalY: y,
+        phase: Math.random() * Math.PI * 2
+    };
+}
+
+// LEVEL SETUP
 function createLevel() {
 
     time = level === 1 ? 60 : 30;
 
-    // LEVEL 1: 5 OBSTACLES
     if (level === 1) {
 
         goal.x = 535;
         goal.y = 355;
 
         obstacles = [
-            { x: 130, y: 100, w: 85, h: 17, min: 100, max: 300, speed: 1.5, dir: 1 },
-            { x: 330, y: 170, w: 85, h: 17, min: 280, max: 490, speed: 1.7, dir: -1 },
-            { x: 100, y: 245, w: 85, h: 17, min: 80, max: 300, speed: 1.4, dir: 1 },
-            { x: 350, y: 300, w: 85, h: 17, min: 300, max: 500, speed: 1.6, dir: -1 },
-            { x: 200, y: 370, w: 85, h: 17, min: 150, max: 400, speed: 1.3, dir: 1 }
+            makeObstacle(130, 100, 85, 17, 1.5, 100, 300, "horizontal"),
+            makeObstacle(330, 170, 85, 17, 1.7, 280, 490, "horizontal"),
+            makeObstacle(100, 245, 85, 17, 1.4, 80, 300, "horizontal"),
+            makeObstacle(350, 300, 85, 17, 1.6, 300, 500, "horizontal"),
+            makeObstacle(200, 370, 85, 17, 1.3, 150, 400, "horizontal")
         ];
 
     } else {
 
-        // LEVEL 2: 7 OBSTACLES
         goal.x = 565;
         goal.y = 385;
 
         obstacles = [
-            { x: 110, y: 90, w: 90, h: 18, min: 80, max: 300, speed: 2.2, dir: 1 },
-            { x: 350, y: 130, w: 90, h: 18, min: 280, max: 500, speed: 2.5, dir: -1 },
-            { x: 120, y: 180, w: 90, h: 18, min: 80, max: 300, speed: 2.4, dir: 1 },
-            { x: 350, y: 225, w: 90, h: 18, min: 280, max: 500, speed: 2.6, dir: -1 },
-            { x: 100, y: 275, w: 90, h: 18, min: 70, max: 300, speed: 2.3, dir: 1 },
-            { x: 350, y: 325, w: 90, h: 18, min: 280, max: 500, speed: 2.7, dir: -1 },
-            { x: 200, y: 385, w: 80, h: 18, min: 150, max: 400, speed: 2.1, dir: 1 }
+            makeObstacle(110, 90, 90, 18, 2.2, 80, 300, "horizontal"),
+            makeObstacle(350, 130, 90, 18, 2.5, 280, 500, "horizontal"),
+            makeObstacle(120, 180, 90, 18, 2.4, 80, 300, "horizontal"),
+            makeObstacle(350, 225, 90, 18, 2.6, 280, 500, "horizontal"),
+            makeObstacle(100, 275, 90, 18, 2.3, 70, 300, "horizontal"),
+            makeObstacle(350, 325, 90, 18, 2.7, 280, 500, "horizontal"),
+            makeObstacle(200, 385, 80, 18, 2.1, 150, 400, "horizontal"),
+
+            // Extra zigzag and vertical movement
+            makeObstacle(245, 145, 65, 16, 2.0, 100, 260, "vertical"),
+            makeObstacle(480, 210, 65, 16, 2.3, 150, 300, "vertical")
         ];
     }
 
@@ -200,6 +216,7 @@ function startGame() {
 
     if (animationId !== null) {
         cancelAnimationFrame(animationId);
+        animationId = null;
     }
 
     createLevel();
@@ -267,7 +284,7 @@ function resumeGame() {
     gameLoop();
 }
 
-// BOAT MOVEMENT
+// MOVEMENT
 function moveBoat() {
 
     if (keys["arrowup"] || keys["w"]) boat.y -= boat.speed;
@@ -277,6 +294,30 @@ function moveBoat() {
 
     boat.x = Math.max(0, Math.min(canvas.width - boat.width, boat.x));
     boat.y = Math.max(0, Math.min(canvas.height - boat.height, boat.y));
+}
+
+// OBSTACLE MOVEMENT
+function updateObstacles() {
+
+    obstacles.forEach(obstacle => {
+
+        if (obstacle.movement === "horizontal") {
+
+            obstacle.x += obstacle.speed * obstacle.direction;
+
+            if (
+                obstacle.x <= obstacle.min ||
+                obstacle.x + obstacle.w >= obstacle.max
+            ) {
+                obstacle.direction *= -1;
+            }
+
+        } else {
+
+            obstacle.phase += 0.025;
+            obstacle.y = obstacle.originalY + Math.sin(obstacle.phase) * 55;
+        }
+    });
 }
 
 // COLLISION
@@ -324,22 +365,6 @@ function checkObstacleCollision() {
             return;
         }
     }
-}
-
-// OBSTACLE MOVEMENT
-function updateObstacles() {
-
-    obstacles.forEach(obstacle => {
-
-        obstacle.x += obstacle.speed * obstacle.dir;
-
-        if (
-            obstacle.x <= obstacle.min ||
-            obstacle.x + obstacle.w >= obstacle.max
-        ) {
-            obstacle.dir *= -1;
-        }
-    });
 }
 
 // COINS
@@ -409,7 +434,6 @@ function collectPowerUps() {
     });
 }
 
-// POWER UP TIMER
 function updatePowerUps() {
 
     if (shieldTime > 0) shieldTime--;
@@ -568,7 +592,7 @@ function drawBoat() {
     ctx.restore();
 }
 
-// DRAW GOAL
+// GOAL
 function drawGoal() {
 
     const pulse = Math.sin(waterFrame * 3) * 3;
@@ -588,7 +612,7 @@ function drawGoal() {
     ctx.fillText("G", goal.x, goal.y + 5);
 }
 
-// DRAW OBSTACLES
+// OBSTACLES
 function drawObstacles() {
 
     obstacles.forEach(obstacle => {
@@ -601,7 +625,7 @@ function drawObstacles() {
     });
 }
 
-// DRAW COINS
+// COINS
 function drawCoins() {
 
     coins.forEach(coin => {
@@ -619,7 +643,7 @@ function drawCoins() {
     });
 }
 
-// DRAW POWER UPS
+// POWER UPS
 function drawPowerUps() {
 
     powerUps.forEach(power => {
