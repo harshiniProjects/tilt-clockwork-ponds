@@ -11,52 +11,79 @@
 
     <main class="game-container">
 
-        <h1>Tilt Clockwork Ponds</h1>
-        <p class="subtitle">Explore the Magical Pond</p>
+        <!-- HOME SCREEN -->
+        <section id="homeScreen" class="screen">
+            <h1>🚣 Tilt Clockwork Ponds</h1>
+            <p>Explore the Magical Pond</p>
 
-        <div class="game-wrapper">
+            <div class="home-image">🌊 🛶 🌿</div>
 
-            <canvas id="gameCanvas" width="600" height="420"></canvas>
+            <button id="instructionsBtn" class="secondary-btn">
+                Instructions
+            </button>
 
-            <div id="gameOverScreen" class="game-overlay">
-                <h2>Game Over!</h2>
-                <p>Your boat lost all its lives.</p>
-                <button id="playAgainBtn">Play Again</button>
+            <button id="startBtn" class="main-btn">
+                Start Game
+            </button>
+        </section>
+
+        <!-- INSTRUCTIONS MESSAGE BOX -->
+        <div id="instructionBox" class="modal">
+            <div class="modal-content">
+                <h2>📜 Game Instructions</h2>
+
+                <p>🚣 Move your boat using the arrow keys.</p>
+                <p>❤️ You have 3 lives.</p>
+                <p>⏱️ Complete the game within 60 seconds.</p>
+                <p>⚠️ Avoid the moving obstacles.</p>
+                <p>🎯 Reach the green goal to complete the game.</p>
+
+                <button id="closeInstructionsBtn" class="main-btn">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="screen" style="display:none;">
+
+            <h2>🌊 Magical Pond</h2>
+
+            <div class="game-info">
+                <div>❤️ Lives: <span id="livesDisplay">3</span></div>
+                <div>⏱️ Time: <span id="timerDisplay">60</span>s</div>
             </div>
 
-        </div>
+            <div class="canvas-wrapper">
+                <canvas id="gameCanvas" width="600" height="420"></canvas>
+            </div>
 
-        <div id="levelMessage" class="level-message">
-            <h2>🎉 Level Completed!</h2>
-            <p>You reached the goal!</p>
-        </div>
+            <p class="controls-text">
+                Use ↑ ↓ ← → Arrow Keys to move your boat
+            </p>
 
-        <button id="restartBtn" class="restart-button">
-            Play Again
-        </button>
+            <button id="restartBtn" class="secondary-btn">
+                Restart Game
+            </button>
 
-        <!-- Hidden elements required by existing JavaScript -->
-        <div class="hidden-elements">
+        </section>
 
-            <button id="upBtn">Up</button>
-            <button id="downBtn">Down</button>
-            <button id="leftBtn">Left</button>
-            <button id="rightBtn">Right</button>
+        <!-- RESULT SCREEN -->
+        <section id="resultScreen" class="screen" style="display:none;">
+            <h1 id="resultTitle">🎉 Completed!</h1>
+            <p id="resultMessage">You reached the goal!</p>
 
-            <span id="gravityStatus">Gravity: DOWN</span>
-            <span id="currentStatus">Current: None</span>
-            <span id="livesDisplay">❤️ Lives: 3</span>
-            <span id="collisionStatus">Status: Safe</span>
+            <button id="playAgainBtn" class="main-btn">
+                Play Again
+            </button>
 
-        </div>
-
-        <p class="controls-text">
-            Use Arrow Keys to Move Your Boat
-        </p>
+            <button id="homeBtn" class="secondary-btn">
+                Home
+            </button>
+        </section>
 
     </main>
 
     <script src="script.js"></script>
-
 </body>
 </html>
