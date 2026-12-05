@@ -1,10 +1,16 @@
 
-console.log("Tilt Clockwork Ponds Loaded Successfully!");
+const playBtn = document.getElementById("playBtn");
+const helpBtn = document.getElementById("helpBtn");
+const instructions = document.getElementById("instructions");
 
-let gameName = "Tilt Clockwork Ponds";
-let currentLevel = 1;
-let score = 0;
+playBtn.addEventListener("click", function() {
+    alert("Welcome to Tilt Clockwork Ponds!");
+});
 
-console.log("Game:", gameName);
-console.log("Current Level:", currentLevel);
-console.log("Score:", score);
+helpBtn.addEventListener("click", function() {
+    if (instructions.style.display === "block") {
+        instructions.style.display = "none";
+    } else {
+        instructions.style.display = "block";
+    }
+});

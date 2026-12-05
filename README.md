@@ -1,2 +1,20 @@
-# tilt-clockwork-ponds
-Tilt Clockwork Ponds is a 2D simulation puzzle game where players control gravity directions to guide tiny boats through clockwork pond mechanisms, rotating gears, and moving obstacles. The game features two levels with increasing difficulty, interactive gameplay, and exciting challenges. Developed using HTML, CSS, and JavaScript.
+
+# Tilt Clockwork Ponds
+
+## About
+Tilt Clockwork Ponds is a 2D simulation puzzle game.
+
+## Objective
+Guide tiny boats through clockwork pond mechanisms by changing gravity direction.
+
+## Technologies
+- HTML
+- CSS
+- JavaScript
+
+## Development
+This project is developed in 25 phases.
+
+## Levels
+- Level 1: Starter Stage
+- Level 2: Advanced Stage
