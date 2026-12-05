@@ -17,6 +17,14 @@ const gravity = {
     direction: "down"
 };
 
+const goal = {
+    x: 520,
+    y: 340,
+    radius: 25
+};
+
+let gameCompleted = false;
+
 const keys = {
     ArrowUp: false,
     ArrowDown: false,
@@ -56,17 +64,18 @@ function drawPond() {
     ctx.fillStyle = "#318da0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Water ripples
     ctx.strokeStyle = "rgba(255,255,255,0.25)";
 
     for (let i = 0; i < 12; i++) {
         ctx.beginPath();
-        ctx.ellipse(50 + i * 45, 50 + (i % 5) * 65,
-            18, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(
+            50 + i * 45,
+            50 + (i % 5) * 65,
+            18, 7, 0, 0, Math.PI * 2
+        );
         ctx.stroke();
     }
 
-    // Lily pads
     const lilyPads = [
         { x: 100, y: 100 },
         { x: 280, y: 180 },
@@ -84,7 +93,7 @@ function drawPond() {
     });
 }
 
-// Draw pond boundary
+// Pond boundary
 function drawBoundary() {
     ctx.strokeStyle = "#174e46";
     ctx.lineWidth = 12;
@@ -93,6 +102,32 @@ function drawBoundary() {
     ctx.strokeStyle = "#a5d6a7";
     ctx.lineWidth = 3;
     ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+}
+
+// Draw destination
+function drawGoal() {
+    ctx.save();
+
+    ctx.shadowColor = "#b5ff45";
+    ctx.shadowBlur = 20;
+
+    ctx.fillStyle = "#a4e85b";
+    ctx.beginPath();
+    ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#145c46";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("GOAL", goal.x, goal.y + 5);
+
+    ctx.restore();
 }
 
 // Gravity physics
@@ -114,49 +149,48 @@ function applyGravity() {
     }
 }
 
-// Movement
+// Boat movement
 function moveBoat() {
     if (keys.ArrowUp) boat.velocityY -= boat.speed;
     if (keys.ArrowDown) boat.velocityY += boat.speed;
     if (keys.ArrowLeft) boat.velocityX -= boat.speed;
     if (keys.ArrowRight) boat.velocityX += boat.speed;
 
-    // Friction
     boat.velocityX *= 0.96;
     boat.velocityY *= 0.96;
 
-    // Maximum speed
     boat.velocityX = Math.max(-4, Math.min(4, boat.velocityX));
     boat.velocityY = Math.max(-4, Math.min(4, boat.velocityY));
 
-    // Update position
     boat.x += boat.velocityX;
     boat.y += boat.velocityY;
 
-    // Boundary collision detection
-    const left = 52;
-    const right = canvas.width - 52;
-    const top = 35;
-    const bottom = canvas.height - 40;
-
-    if (boat.x < left) {
-        boat.x = left;
+    // Pond boundaries
+    if (boat.x < 52 || boat.x > canvas.width - 52) {
+        boat.x = Math.max(52, Math.min(canvas.width - 52, boat.x));
         boat.velocityX = 0;
     }
 
-    if (boat.x > right) {
-        boat.x = right;
-        boat.velocityX = 0;
-    }
-
-    if (boat.y < top) {
-        boat.y = top;
+    if (boat.y < 35 || boat.y > canvas.height - 40) {
+        boat.y = Math.max(35, Math.min(canvas.height - 40, boat.y));
         boat.velocityY = 0;
     }
+}
 
-    if (boat.y > bottom) {
-        boat.y = bottom;
-        boat.velocityY = 0;
+// Goal collision detection
+function checkGoal() {
+    const dx = boat.x - goal.x;
+    const dy = boat.y - goal.y;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < goal.radius + 25) {
+        gameCompleted = true;
+
+        document.getElementById("levelMessage").style.display = "block";
+        document.getElementById("restartBtn").style.display = "block";
+
+        console.log("Level Completed!");
     }
 }
 
@@ -164,8 +198,7 @@ function moveBoat() {
 function drawBoat() {
     ctx.fillStyle = "rgba(0,0,0,0.2)";
     ctx.beginPath();
-    ctx.ellipse(boat.x, boat.y + 12, 42, 15,
-        0, 0, Math.PI * 2);
+    ctx.ellipse(boat.x, boat.y + 12, 42, 15, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#9b572b";
@@ -185,13 +218,34 @@ function drawBoat() {
     ctx.fillRect(boat.x - 12, boat.y - 12, 24, 8);
 }
 
+// Restart game
+document.getElementById("restartBtn").addEventListener("click", function() {
+    boat.x = 300;
+    boat.y = 240;
+    boat.velocityX = 0;
+    boat.velocityY = 0;
+
+    gravity.direction = "down";
+    gameCompleted = false;
+
+    document.getElementById("gravityStatus").textContent = "Gravity: DOWN";
+    document.getElementById("levelMessage").style.display = "none";
+    document.getElementById("restartBtn").style.display = "none";
+
+    Object.keys(keys).forEach(key => keys[key] = false);
+});
+
 // Game loop
 function gameLoop() {
-    applyGravity();
-    moveBoat();
+    if (!gameCompleted) {
+        applyGravity();
+        moveBoat();
+        checkGoal();
+    }
 
     drawPond();
     drawBoundary();
+    drawGoal();
     drawBoat();
 
     requestAnimationFrame(gameLoop);
@@ -199,4 +253,4 @@ function gameLoop() {
 
 gameLoop();
 
-console.log("Phase 9: Pond Boundary and Collision System Loaded!");
+console.log("Phase 10: Goal Detection Loaded!");

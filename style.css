@@ -97,3 +97,26 @@ canvas {
     font-weight: bold;
     color: #145c46;
 }
+
+.level-message {
+    display: none;
+    margin-top: 15px;
+    padding: 15px;
+    background: #c8e6c9;
+    color: #145c46;
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 12px;
+}
+
+#restartBtn {
+    display: none;
+    margin: 15px auto 0;
+    padding: 12px 25px;
+    background: #197653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
