@@ -49,33 +49,66 @@ const mechanisms = [
     { x: 120, y: 350, length: 50, angle: 0, speed: 0.055, width: 12 }
 ];
 
-// PHASE 14 - MOVING PLATFORMS
+// MOVING PLATFORMS
 const platforms = [
     {
         x: 100, y: 220,
         width: 100, height: 15,
-        speed: 1.2,
-        direction: 1,
-        axis: "x",
-        min: 60, max: 230
+        speed: 1.2, direction: 1,
+        axis: "x", min: 60, max: 230
     },
     {
         x: 350, y: 150,
         width: 100, height: 15,
-        speed: 1.5,
-        direction: 1,
-        axis: "y",
-        min: 80, max: 250
+        speed: 1.5, direction: 1,
+        axis: "y", min: 80, max: 250
     },
     {
         x: 180, y: 390,
         width: 110, height: 15,
-        speed: 1,
-        direction: 1,
-        axis: "x",
-        min: 100, max: 350
+        speed: 1, direction: 1,
+        axis: "x", min: 100, max: 350
     }
 ];
+
+// PHASE 15 - WATER CURRENT ZONES
+const waterCurrents = [
+    {
+        x: 50, y: 180,
+        width: 180, height: 100,
+        forceX: 0.045,
+        forceY: 0,
+        color: "rgba(255,255,255,0.12)",
+        name: "Right Flow"
+    },
+    {
+        x: 300, y: 40,
+        width: 170, height: 110,
+        forceX: -0.035,
+        forceY: 0.025,
+        color: "rgba(80,180,255,0.15)",
+        name: "Left Flow"
+    },
+    {
+        x: 330, y: 270,
+        width: 180, height: 120,
+        forceX: 0,
+        forceY: -0.055,
+        color: "rgba(255,255,255,0.14)",
+        name: "Upward Flow"
+    },
+    {
+        x: 50, y: 300,
+        width: 160, height: 100,
+        forceX: 0,
+        forceY: 0.045,
+        color: "rgba(80,180,255,0.15)",
+        name: "Downward Flow"
+    }
+];
+
+// WATER ANIMATION
+let waterOffset = 0;
 
 // KEYBOARD
 const keys = {
@@ -120,11 +153,13 @@ function drawPond() {
 
     for (let i = 0; i < 12; i++) {
         ctx.beginPath();
+
         ctx.ellipse(
             50 + i * 45,
             50 + (i % 5) * 65,
             18, 7, 0, 0, Math.PI * 2
         );
+
         ctx.stroke();
     }
 
@@ -149,16 +184,125 @@ function drawPond() {
 function drawBoundary() {
     ctx.strokeStyle = "#174e46";
     ctx.lineWidth = 12;
+
     ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
 
     ctx.strokeStyle = "#a5d6a7";
     ctx.lineWidth = 3;
+
     ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+}
+
+// PHASE 15 - DRAW WATER CURRENT ZONES
+function drawWaterCurrents() {
+    waterCurrents.forEach(current => {
+        ctx.fillStyle = current.color;
+
+        ctx.fillRect(
+            current.x,
+            current.y,
+            current.width,
+            current.height
+        );
+
+        // Animated flow arrows
+        ctx.save();
+
+        ctx.beginPath();
+        ctx.rect(
+            current.x,
+            current.y,
+            current.width,
+            current.height
+        );
+        ctx.clip();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 2;
+
+        const horizontal = Math.abs(current.forceX) >
+            Math.abs(current.forceY);
+
+        const direction = horizontal
+            ? Math.sign(current.forceX)
+            : Math.sign(current.forceY);
+
+        for (let i = 0; i < 5; i++) {
+            const offset = (waterOffset + i * 35) % 70;
+
+            const px = current.x + 20 + (i % 3) * 55;
+            const py = current.y + 20 + Math.floor(i / 3) * 45;
+
+            ctx.save();
+            ctx.translate(px, py);
+
+            if (horizontal) {
+                ctx.translate(
+                    direction * offset,
+                    0
+                );
+
+                ctx.beginPath();
+                ctx.moveTo(-8, -6);
+                ctx.lineTo(0, 0);
+                ctx.lineTo(-8, 6);
+                ctx.stroke();
+            } else {
+                ctx.translate(
+                    0,
+                    direction * offset
+                );
+
+                ctx.beginPath();
+                ctx.moveTo(-6, -8);
+                ctx.lineTo(0, 0);
+                ctx.lineTo(6, -8);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        ctx.restore();
+    });
+}
+
+// UPDATE WATER
+function updateWaterCurrents() {
+    waterOffset += 1.2;
+
+    if (waterOffset > 70) {
+        waterOffset = 0;
+    }
+}
+
+// APPLY WATER FORCE
+function applyWaterCurrent() {
+    let currentName = "None";
+
+    waterCurrents.forEach(current => {
+        const inside =
+            boat.x > current.x &&
+            boat.x < current.x + current.width &&
+            boat.y > current.y &&
+            boat.y < current.y + current.height;
+
+        if (inside) {
+            boat.velocityX += current.forceX;
+            boat.velocityY += current.forceY;
+
+            currentName = current.name;
+        }
+    });
+
+    document.getElementById("currentStatus").textContent =
+        "Current: " + currentName;
 }
 
 // GOAL
 function drawGoal() {
     ctx.fillStyle = "#a4e85b";
+
     ctx.beginPath();
     ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -166,12 +310,14 @@ function drawGoal() {
     ctx.fillStyle = "#145c46";
     ctx.font = "bold 13px Arial";
     ctx.textAlign = "center";
+
     ctx.fillText("GOAL", goal.x, goal.y + 5);
 }
 
-// DRAW GEARS
+// GEARS
 function drawGear(gear) {
     ctx.save();
+
     ctx.translate(gear.x, gear.y);
     ctx.rotate(gear.angle);
 
@@ -180,12 +326,15 @@ function drawGear(gear) {
     for (let i = 0; i < gear.teeth; i++) {
         ctx.save();
         ctx.rotate((Math.PI * 2 / gear.teeth) * i);
+
         ctx.fillRect(-6, -gear.radius - 6, 12, 12);
+
         ctx.restore();
     }
 
     ctx.beginPath();
     ctx.arc(0, 0, gear.radius, 0, Math.PI * 2);
+
     ctx.fillStyle = "#d69b4d";
     ctx.fill();
 
@@ -195,27 +344,29 @@ function drawGear(gear) {
 
     ctx.beginPath();
     ctx.arc(0, 0, gear.radius * 0.55, 0, Math.PI * 2);
+
     ctx.fillStyle = "#9b632c";
     ctx.fill();
 
     ctx.beginPath();
     ctx.arc(0, 0, 6, 0, Math.PI * 2);
+
     ctx.fillStyle = "#3d5260";
     ctx.fill();
 
     ctx.restore();
 }
 
-// UPDATE GEARS
 function updateGears() {
     gears.forEach(gear => {
         gear.angle += gear.speed;
     });
 }
 
-// DRAW ROTATING ARMS
+// ROTATING MECHANISMS
 function drawMechanism(mechanism) {
     ctx.save();
+
     ctx.translate(mechanism.x, mechanism.y);
     ctx.rotate(mechanism.angle);
 
@@ -240,24 +391,24 @@ function drawMechanism(mechanism) {
 
     ctx.beginPath();
     ctx.arc(0, 0, 13, 0, Math.PI * 2);
+
     ctx.fillStyle = "#d8d8d8";
     ctx.fill();
 
-    ctx.strokeStyle = "#555555";
+    ctx.strokeStyle = "#555";
     ctx.lineWidth = 3;
     ctx.stroke();
 
     ctx.restore();
 }
 
-// UPDATE MECHANISMS
 function updateMechanisms() {
     mechanisms.forEach(item => {
         item.angle += item.speed;
     });
 }
 
-// PHASE 14 - DRAW PLATFORMS
+// MOVING PLATFORMS
 function drawPlatforms() {
     platforms.forEach(platform => {
         ctx.fillStyle = "#8b572a";
@@ -289,7 +440,6 @@ function drawPlatforms() {
     });
 }
 
-// UPDATE PLATFORMS
 function updatePlatforms() {
     platforms.forEach(platform => {
         if (platform.axis === "x") {
@@ -305,6 +455,38 @@ function updatePlatforms() {
 
             if (platform.y >= platform.max || platform.y <= platform.min) {
                 platform.direction *= -1;
+            }
+        }
+    });
+}
+
+// PLATFORM COLLISION
+function checkPlatformCollision() {
+    platforms.forEach(platform => {
+        const boatLeft = boat.x - 35;
+        const boatRight = boat.x + 35;
+        const boatTop = boat.y - 12;
+        const boatBottom = boat.y + 15;
+
+        const previousBottom = boatBottom - boat.velocityY;
+
+        const touching =
+            boatRight > platform.x &&
+            boatLeft < platform.x + platform.width &&
+            boat.velocityY >= 0 &&
+            previousBottom <= platform.y + 5 &&
+            boatBottom >= platform.y;
+
+        if (touching) {
+            boat.y = platform.y - 20;
+            boat.velocityY = 0;
+
+            if (platform.axis === "x") {
+                boat.x += platform.speed * platform.direction;
+            }
+
+            if (platform.axis === "y") {
+                boat.y += platform.speed * platform.direction;
             }
         }
     });
@@ -331,7 +513,7 @@ function distanceToArm(px, py, x1, y1, x2, y2) {
     return Math.hypot(px - closestX, py - closestY);
 }
 
-// LIVES AND DAMAGE
+// LIVES
 function damageBoat() {
     if (invincible || gameCompleted || gameOver) return;
 
@@ -349,7 +531,8 @@ function damageBoat() {
     if (lives <= 0) {
         gameOver = true;
 
-        document.getElementById("gameOverScreen").style.display = "block";
+        document.getElementById("gameOverScreen").style.display =
+            "block";
     }
 }
 
@@ -391,38 +574,6 @@ function updateProtection() {
                 "Status: Safe";
         }
     }
-}
-
-// PHASE 14 - PLATFORM COLLISION
-function checkPlatformCollision() {
-    platforms.forEach(platform => {
-        const boatLeft = boat.x - 35;
-        const boatRight = boat.x + 35;
-        const boatTop = boat.y - 12;
-        const boatBottom = boat.y + 15;
-
-        const previousBottom = boatBottom - boat.velocityY;
-
-        const touching =
-            boatRight > platform.x &&
-            boatLeft < platform.x + platform.width &&
-            boat.velocityY >= 0 &&
-            previousBottom <= platform.y + 5 &&
-            boatBottom >= platform.y;
-
-        if (touching) {
-            boat.y = platform.y - 20;
-            boat.velocityY = 0;
-
-            if (platform.axis === "x") {
-                boat.x += platform.speed * platform.direction;
-            }
-
-            if (platform.axis === "y") {
-                boat.y += platform.speed * platform.direction;
-            }
-        }
-    });
 }
 
 // GRAVITY
@@ -475,11 +626,13 @@ function drawBoat() {
     }
 
     ctx.fillStyle = "rgba(0,0,0,0.2)";
+
     ctx.beginPath();
     ctx.ellipse(boat.x, boat.y + 12, 42, 15, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#9b572b";
+
     ctx.beginPath();
     ctx.moveTo(boat.x - 40, boat.y - 10);
     ctx.lineTo(boat.x + 40, boat.y - 10);
@@ -514,6 +667,8 @@ function resetGame() {
 
     gravity.direction = "down";
 
+    waterOffset = 0;
+
     gears.forEach(item => item.angle = 0);
     mechanisms.forEach(item => item.angle = 0);
 
@@ -529,6 +684,7 @@ function resetGame() {
     document.getElementById("gravityStatus").textContent = "Gravity: DOWN";
     document.getElementById("livesDisplay").textContent = "❤️ Lives: 3";
     document.getElementById("collisionStatus").textContent = "Status: Safe";
+    document.getElementById("currentStatus").textContent = "Current: Active";
 
     document.getElementById("levelMessage").style.display = "none";
     document.getElementById("restartBtn").style.display = "none";
@@ -537,10 +693,8 @@ function resetGame() {
     Object.keys(keys).forEach(key => keys[key] = false);
 }
 
-// RESTART BUTTON
+// BUTTONS
 document.getElementById("restartBtn").addEventListener("click", resetGame);
-
-// PLAY AGAIN BUTTON
 document.getElementById("playAgainBtn").addEventListener("click", resetGame);
 
 // MAIN GAME LOOP
@@ -549,6 +703,8 @@ function gameLoop() {
         applyGravity();
 
         moveBoat();
+
+        applyWaterCurrent();
 
         updatePlatforms();
 
@@ -563,9 +719,13 @@ function gameLoop() {
         updateGears();
 
         updateMechanisms();
+
+        updateWaterCurrents();
     }
 
     drawPond();
+
+    drawWaterCurrents();
 
     drawBoundary();
 
@@ -585,4 +745,4 @@ function gameLoop() {
 // START GAME
 gameLoop();
 
-console.log("Phase 14: Moving Platforms Loaded!");
+console.log("Phase 15: Water Current & Flow Mechanics Loaded!");
