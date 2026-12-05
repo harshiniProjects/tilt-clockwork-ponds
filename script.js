@@ -30,68 +30,54 @@ const goal = {
 let gameCompleted = false;
 let gameOver = false;
 
-// PHASE 13 - LIVES AND PROTECTION
+// LIVES
 let lives = 3;
 let invincible = false;
 let collisionCooldown = 0;
 
-// PHASE 11 - CLOCKWORK GEARS
+// GEARS
 const gears = [
-    {
-        x: 160,
-        y: 150,
-        radius: 32,
-        teeth: 12,
-        angle: 0,
-        speed: 0.02
-    },
-    {
-        x: 420,
-        y: 210,
-        radius: 25,
-        teeth: 10,
-        angle: 0,
-        speed: -0.025
-    },
-    {
-        x: 300,
-        y: 90,
-        radius: 20,
-        teeth: 8,
-        angle: 0,
-        speed: 0.035
-    }
+    { x: 160, y: 150, radius: 32, teeth: 12, angle: 0, speed: 0.02 },
+    { x: 420, y: 210, radius: 25, teeth: 10, angle: 0, speed: -0.025 },
+    { x: 300, y: 90, radius: 20, teeth: 8, angle: 0, speed: 0.035 }
 ];
 
-// PHASE 12 - ROTATING MECHANISMS
+// ROTATING MECHANISMS
 const mechanisms = [
+    { x: 250, y: 280, length: 65, angle: 0, speed: 0.035, width: 12 },
+    { x: 430, y: 100, length: 55, angle: 0, speed: -0.045, width: 12 },
+    { x: 120, y: 350, length: 50, angle: 0, speed: 0.055, width: 12 }
+];
+
+// PHASE 14 - MOVING PLATFORMS
+const platforms = [
     {
-        x: 250,
-        y: 280,
-        length: 65,
-        angle: 0,
-        speed: 0.035,
-        width: 12
+        x: 100, y: 220,
+        width: 100, height: 15,
+        speed: 1.2,
+        direction: 1,
+        axis: "x",
+        min: 60, max: 230
     },
     {
-        x: 430,
-        y: 100,
-        length: 55,
-        angle: 0,
-        speed: -0.045,
-        width: 12
+        x: 350, y: 150,
+        width: 100, height: 15,
+        speed: 1.5,
+        direction: 1,
+        axis: "y",
+        min: 80, max: 250
     },
     {
-        x: 120,
-        y: 350,
-        length: 50,
-        angle: 0,
-        speed: 0.055,
-        width: 12
+        x: 180, y: 390,
+        width: 110, height: 15,
+        speed: 1,
+        direction: 1,
+        axis: "x",
+        min: 100, max: 350
     }
 ];
 
-// KEYBOARD CONTROLS
+// KEYBOARD
 const keys = {
     ArrowUp: false,
     ArrowDown: false,
@@ -120,21 +106,10 @@ function changeGravity(direction) {
         "Gravity: " + direction.toUpperCase();
 }
 
-document.getElementById("upBtn").addEventListener("click", () => {
-    changeGravity("up");
-});
-
-document.getElementById("downBtn").addEventListener("click", () => {
-    changeGravity("down");
-});
-
-document.getElementById("leftBtn").addEventListener("click", () => {
-    changeGravity("left");
-});
-
-document.getElementById("rightBtn").addEventListener("click", () => {
-    changeGravity("right");
-});
+document.getElementById("upBtn").addEventListener("click", () => changeGravity("up"));
+document.getElementById("downBtn").addEventListener("click", () => changeGravity("down"));
+document.getElementById("leftBtn").addEventListener("click", () => changeGravity("left"));
+document.getElementById("rightBtn").addEventListener("click", () => changeGravity("right"));
 
 // DRAW POND
 function drawPond() {
@@ -145,17 +120,11 @@ function drawPond() {
 
     for (let i = 0; i < 12; i++) {
         ctx.beginPath();
-
         ctx.ellipse(
             50 + i * 45,
             50 + (i % 5) * 65,
-            18,
-            7,
-            0,
-            0,
-            Math.PI * 2
+            18, 7, 0, 0, Math.PI * 2
         );
-
         ctx.stroke();
     }
 
@@ -169,7 +138,6 @@ function drawPond() {
 
     lilyPads.forEach(pad => {
         ctx.fillStyle = "#398b50";
-
         ctx.beginPath();
         ctx.arc(pad.x, pad.y, 28, 0.3, Math.PI * 1.9);
         ctx.lineTo(pad.x, pad.y);
@@ -177,33 +145,20 @@ function drawPond() {
     });
 }
 
-// POND BOUNDARY
+// BOUNDARY
 function drawBoundary() {
     ctx.strokeStyle = "#174e46";
     ctx.lineWidth = 12;
-
-    ctx.strokeRect(
-        6,
-        6,
-        canvas.width - 12,
-        canvas.height - 12
-    );
+    ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
 
     ctx.strokeStyle = "#a5d6a7";
     ctx.lineWidth = 3;
-
-    ctx.strokeRect(
-        14,
-        14,
-        canvas.width - 28,
-        canvas.height - 28
-    );
+    ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
 }
 
-// DRAW GOAL
+// GOAL
 function drawGoal() {
     ctx.fillStyle = "#a4e85b";
-
     ctx.beginPath();
     ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -211,14 +166,12 @@ function drawGoal() {
     ctx.fillStyle = "#145c46";
     ctx.font = "bold 13px Arial";
     ctx.textAlign = "center";
-
     ctx.fillText("GOAL", goal.x, goal.y + 5);
 }
 
-// PHASE 11 - DRAW GEARS
+// DRAW GEARS
 function drawGear(gear) {
     ctx.save();
-
     ctx.translate(gear.x, gear.y);
     ctx.rotate(gear.angle);
 
@@ -226,23 +179,13 @@ function drawGear(gear) {
 
     for (let i = 0; i < gear.teeth; i++) {
         ctx.save();
-
         ctx.rotate((Math.PI * 2 / gear.teeth) * i);
-
-        ctx.fillRect(
-            -6,
-            -gear.radius - 6,
-            12,
-            12
-        );
-
+        ctx.fillRect(-6, -gear.radius - 6, 12, 12);
         ctx.restore();
     }
 
-    // Gear body
     ctx.beginPath();
     ctx.arc(0, 0, gear.radius, 0, Math.PI * 2);
-
     ctx.fillStyle = "#d69b4d";
     ctx.fill();
 
@@ -250,17 +193,13 @@ function drawGear(gear) {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Inner circle
     ctx.beginPath();
     ctx.arc(0, 0, gear.radius * 0.55, 0, Math.PI * 2);
-
     ctx.fillStyle = "#9b632c";
     ctx.fill();
 
-    // Center hole
     ctx.beginPath();
     ctx.arc(0, 0, 6, 0, Math.PI * 2);
-
     ctx.fillStyle = "#3d5260";
     ctx.fill();
 
@@ -274,14 +213,12 @@ function updateGears() {
     });
 }
 
-// PHASE 12 - DRAW ROTATING MECHANISMS
+// DRAW ROTATING ARMS
 function drawMechanism(mechanism) {
     ctx.save();
-
     ctx.translate(mechanism.x, mechanism.y);
     ctx.rotate(mechanism.angle);
 
-    // Mechanical arm
     ctx.fillStyle = "#e6a23c";
 
     ctx.fillRect(
@@ -291,22 +228,18 @@ function drawMechanism(mechanism) {
         mechanism.length * 2
     );
 
-    // Top end
     ctx.fillStyle = "#70451f";
 
     ctx.beginPath();
     ctx.arc(0, -mechanism.length, 9, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bottom end
     ctx.beginPath();
     ctx.arc(0, mechanism.length, 9, 0, Math.PI * 2);
     ctx.fill();
 
-    // Center joint
     ctx.beginPath();
     ctx.arc(0, 0, 13, 0, Math.PI * 2);
-
     ctx.fillStyle = "#d8d8d8";
     ctx.fill();
 
@@ -319,12 +252,65 @@ function drawMechanism(mechanism) {
 
 // UPDATE MECHANISMS
 function updateMechanisms() {
-    mechanisms.forEach(mechanism => {
-        mechanism.angle += mechanism.speed;
+    mechanisms.forEach(item => {
+        item.angle += item.speed;
     });
 }
 
-// DISTANCE BETWEEN POINT AND LINE
+// PHASE 14 - DRAW PLATFORMS
+function drawPlatforms() {
+    platforms.forEach(platform => {
+        ctx.fillStyle = "#8b572a";
+
+        ctx.fillRect(
+            platform.x,
+            platform.y,
+            platform.width,
+            platform.height
+        );
+
+        ctx.strokeStyle = "#4e3019";
+        ctx.lineWidth = 3;
+
+        ctx.strokeRect(
+            platform.x,
+            platform.y,
+            platform.width,
+            platform.height
+        );
+
+        ctx.strokeStyle = "#c18a50";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(platform.x + 10, platform.y + 5);
+        ctx.lineTo(platform.x + platform.width - 10, platform.y + 5);
+        ctx.stroke();
+    });
+}
+
+// UPDATE PLATFORMS
+function updatePlatforms() {
+    platforms.forEach(platform => {
+        if (platform.axis === "x") {
+            platform.x += platform.speed * platform.direction;
+
+            if (platform.x >= platform.max || platform.x <= platform.min) {
+                platform.direction *= -1;
+            }
+        }
+
+        if (platform.axis === "y") {
+            platform.y += platform.speed * platform.direction;
+
+            if (platform.y >= platform.max || platform.y <= platform.min) {
+                platform.direction *= -1;
+            }
+        }
+    });
+}
+
+// DISTANCE TO ARM
 function distanceToArm(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -335,28 +321,19 @@ function distanceToArm(px, py, x1, y1, x2, y2) {
         return Math.hypot(px - x1, py - y1);
     }
 
-    const t = Math.max(
-        0,
-        Math.min(
-            1,
-            ((px - x1) * dx + (py - y1) * dy) / lengthSquared
-        )
-    );
+    const t = Math.max(0, Math.min(1,
+        ((px - x1) * dx + (py - y1) * dy) / lengthSquared
+    ));
 
     const closestX = x1 + t * dx;
     const closestY = y1 + t * dy;
 
-    return Math.hypot(
-        px - closestX,
-        py - closestY
-    );
+    return Math.hypot(px - closestX, py - closestY);
 }
 
-// PHASE 13 - DAMAGE SYSTEM
+// LIVES AND DAMAGE
 function damageBoat() {
-    if (invincible || gameCompleted || gameOver) {
-        return;
-    }
+    if (invincible || gameCompleted || gameOver) return;
 
     lives--;
 
@@ -372,19 +349,15 @@ function damageBoat() {
     if (lives <= 0) {
         gameOver = true;
 
-        document.getElementById("gameOverScreen").style.display =
-            "block";
+        document.getElementById("gameOverScreen").style.display = "block";
     }
 }
 
-// CHECK MECHANISM COLLISION
+// MECHANISM COLLISION
 function checkMechanismCollision() {
     mechanisms.forEach(mechanism => {
-        const endX =
-            Math.sin(mechanism.angle) * mechanism.length;
-
-        const endY =
-            Math.cos(mechanism.angle) * mechanism.length;
+        const endX = Math.sin(mechanism.angle) * mechanism.length;
+        const endY = Math.cos(mechanism.angle) * mechanism.length;
 
         const distance = distanceToArm(
             boat.x,
@@ -395,20 +368,18 @@ function checkMechanismCollision() {
             mechanism.y + endY
         );
 
-        if (distance < 25) {
-            if (!invincible) {
-                damageBoat();
+        if (distance < 25 && !invincible) {
+            damageBoat();
 
-                if (!gameOver) {
-                    boat.velocityX *= -0.7;
-                    boat.velocityY *= -0.7;
-                }
+            if (!gameOver) {
+                boat.velocityX *= -0.7;
+                boat.velocityY *= -0.7;
             }
         }
     });
 }
 
-// PROTECTION SYSTEM
+// PROTECTION
 function updateProtection() {
     if (invincible) {
         collisionCooldown--;
@@ -422,68 +393,64 @@ function updateProtection() {
     }
 }
 
-// GRAVITY PHYSICS
+// PHASE 14 - PLATFORM COLLISION
+function checkPlatformCollision() {
+    platforms.forEach(platform => {
+        const boatLeft = boat.x - 35;
+        const boatRight = boat.x + 35;
+        const boatTop = boat.y - 12;
+        const boatBottom = boat.y + 15;
+
+        const previousBottom = boatBottom - boat.velocityY;
+
+        const touching =
+            boatRight > platform.x &&
+            boatLeft < platform.x + platform.width &&
+            boat.velocityY >= 0 &&
+            previousBottom <= platform.y + 5 &&
+            boatBottom >= platform.y;
+
+        if (touching) {
+            boat.y = platform.y - 20;
+            boat.velocityY = 0;
+
+            if (platform.axis === "x") {
+                boat.x += platform.speed * platform.direction;
+            }
+
+            if (platform.axis === "y") {
+                boat.y += platform.speed * platform.direction;
+            }
+        }
+    });
+}
+
+// GRAVITY
 function applyGravity() {
-    if (gravity.direction === "down") {
-        boat.velocityY += gravity.force;
-    }
-
-    if (gravity.direction === "up") {
-        boat.velocityY -= gravity.force;
-    }
-
-    if (gravity.direction === "left") {
-        boat.velocityX -= gravity.force;
-    }
-
-    if (gravity.direction === "right") {
-        boat.velocityX += gravity.force;
-    }
+    if (gravity.direction === "down") boat.velocityY += gravity.force;
+    if (gravity.direction === "up") boat.velocityY -= gravity.force;
+    if (gravity.direction === "left") boat.velocityX -= gravity.force;
+    if (gravity.direction === "right") boat.velocityX += gravity.force;
 }
 
 // BOAT MOVEMENT
 function moveBoat() {
-    if (keys.ArrowUp) {
-        boat.velocityY -= boat.speed;
-    }
-
-    if (keys.ArrowDown) {
-        boat.velocityY += boat.speed;
-    }
-
-    if (keys.ArrowLeft) {
-        boat.velocityX -= boat.speed;
-    }
-
-    if (keys.ArrowRight) {
-        boat.velocityX += boat.speed;
-    }
+    if (keys.ArrowUp) boat.velocityY -= boat.speed;
+    if (keys.ArrowDown) boat.velocityY += boat.speed;
+    if (keys.ArrowLeft) boat.velocityX -= boat.speed;
+    if (keys.ArrowRight) boat.velocityX += boat.speed;
 
     boat.velocityX *= 0.96;
     boat.velocityY *= 0.96;
 
-    boat.velocityX = Math.max(
-        -4,
-        Math.min(4, boat.velocityX)
-    );
-
-    boat.velocityY = Math.max(
-        -4,
-        Math.min(4, boat.velocityY)
-    );
+    boat.velocityX = Math.max(-4, Math.min(4, boat.velocityX));
+    boat.velocityY = Math.max(-4, Math.min(4, boat.velocityY));
 
     boat.x += boat.velocityX;
     boat.y += boat.velocityY;
 
-    boat.x = Math.max(
-        52,
-        Math.min(canvas.width - 52, boat.x)
-    );
-
-    boat.y = Math.max(
-        35,
-        Math.min(canvas.height - 40, boat.y)
-    );
+    boat.x = Math.max(52, Math.min(canvas.width - 52, boat.x));
+    boat.y = Math.max(35, Math.min(canvas.height - 40, boat.y));
 }
 
 // GOAL DETECTION
@@ -494,11 +461,8 @@ function checkGoal() {
     if (Math.hypot(dx, dy) < goal.radius + 25) {
         gameCompleted = true;
 
-        document.getElementById("levelMessage").style.display =
-            "block";
-
-        document.getElementById("restartBtn").style.display =
-            "block";
+        document.getElementById("levelMessage").style.display = "block";
+        document.getElementById("restartBtn").style.display = "block";
     }
 }
 
@@ -506,38 +470,21 @@ function checkGoal() {
 function drawBoat() {
     ctx.save();
 
-    // Protection blinking
     if (invincible && Math.floor(Date.now() / 100) % 2 === 0) {
         ctx.globalAlpha = 0.35;
     }
 
-    // Boat shadow
     ctx.fillStyle = "rgba(0,0,0,0.2)";
-
     ctx.beginPath();
-
-    ctx.ellipse(
-        boat.x,
-        boat.y + 12,
-        42,
-        15,
-        0,
-        0,
-        Math.PI * 2
-    );
-
+    ctx.ellipse(boat.x, boat.y + 12, 42, 15, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Boat body
     ctx.fillStyle = "#9b572b";
-
     ctx.beginPath();
-
     ctx.moveTo(boat.x - 40, boat.y - 10);
     ctx.lineTo(boat.x + 40, boat.y - 10);
     ctx.lineTo(boat.x + 25, boat.y + 15);
     ctx.lineTo(boat.x - 25, boat.y + 15);
-
     ctx.closePath();
     ctx.fill();
 
@@ -545,15 +492,8 @@ function drawBoat() {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Boat seat
     ctx.fillStyle = "#e2b77a";
-
-    ctx.fillRect(
-        boat.x - 12,
-        boat.y - 12,
-        24,
-        8
-    );
+    ctx.fillRect(boat.x - 12, boat.y - 12, 24, 8);
 
     ctx.restore();
 }
@@ -562,12 +502,10 @@ function drawBoat() {
 function resetGame() {
     boat.x = 300;
     boat.y = 240;
-
     boat.velocityX = 0;
     boat.velocityY = 0;
 
     lives = 3;
-
     invincible = false;
     collisionCooldown = 0;
 
@@ -576,48 +514,34 @@ function resetGame() {
 
     gravity.direction = "down";
 
-    gears.forEach(gear => {
-        gear.angle = 0;
-    });
+    gears.forEach(item => item.angle = 0);
+    mechanisms.forEach(item => item.angle = 0);
 
-    mechanisms.forEach(mechanism => {
-        mechanism.angle = 0;
-    });
+    platforms[0].x = 100;
+    platforms[0].direction = 1;
 
-    document.getElementById("gravityStatus").textContent =
-        "Gravity: DOWN";
+    platforms[1].y = 150;
+    platforms[1].direction = 1;
 
-    document.getElementById("livesDisplay").textContent =
-        "❤️ Lives: 3";
+    platforms[2].x = 180;
+    platforms[2].direction = 1;
 
-    document.getElementById("collisionStatus").textContent =
-        "Status: Safe";
+    document.getElementById("gravityStatus").textContent = "Gravity: DOWN";
+    document.getElementById("livesDisplay").textContent = "❤️ Lives: 3";
+    document.getElementById("collisionStatus").textContent = "Status: Safe";
 
-    document.getElementById("levelMessage").style.display =
-        "none";
+    document.getElementById("levelMessage").style.display = "none";
+    document.getElementById("restartBtn").style.display = "none";
+    document.getElementById("gameOverScreen").style.display = "none";
 
-    document.getElementById("restartBtn").style.display =
-        "none";
-
-    document.getElementById("gameOverScreen").style.display =
-        "none";
-
-    Object.keys(keys).forEach(key => {
-        keys[key] = false;
-    });
+    Object.keys(keys).forEach(key => keys[key] = false);
 }
 
 // RESTART BUTTON
-document.getElementById("restartBtn").addEventListener(
-    "click",
-    resetGame
-);
+document.getElementById("restartBtn").addEventListener("click", resetGame);
 
 // PLAY AGAIN BUTTON
-document.getElementById("playAgainBtn").addEventListener(
-    "click",
-    resetGame
-);
+document.getElementById("playAgainBtn").addEventListener("click", resetGame);
 
 // MAIN GAME LOOP
 function gameLoop() {
@@ -625,6 +549,10 @@ function gameLoop() {
         applyGravity();
 
         moveBoat();
+
+        updatePlatforms();
+
+        checkPlatformCollision();
 
         checkMechanismCollision();
 
@@ -641,6 +569,8 @@ function gameLoop() {
 
     drawBoundary();
 
+    drawPlatforms();
+
     gears.forEach(drawGear);
 
     mechanisms.forEach(drawMechanism);
@@ -655,4 +585,4 @@ function gameLoop() {
 // START GAME
 gameLoop();
 
-console.log("Phase 13: Mechanical Collision Challenge Loaded!");
+console.log("Phase 14: Moving Platforms Loaded!");
