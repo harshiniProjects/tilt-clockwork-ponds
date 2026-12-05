@@ -7,13 +7,13 @@ const boat = {
     y: 240,
     width: 75,
     height: 35,
-    speed: 4,
+    speed: 0.18,
     velocityX: 0,
     velocityY: 0
 };
 
 const gravity = {
-    force: 0.15,
+    force: 0.12,
     maxSpeed: 3,
     direction: "down"
 };
@@ -25,7 +25,6 @@ const keys = {
     ArrowRight: false
 };
 
-// Keyboard movement
 document.addEventListener("keydown", function(event) {
     if (keys.hasOwnProperty(event.key)) {
         event.preventDefault();
@@ -39,26 +38,36 @@ document.addEventListener("keyup", function(event) {
     }
 });
 
-// Gravity direction
+// Change gravity
 function changeGravity(direction) {
     gravity.direction = direction;
 
     document.getElementById("gravityStatus").textContent =
         "Gravity: " + direction.toUpperCase();
-
-    boat.velocityX = 0;
-    boat.velocityY = 0;
 }
 
+// Gravity buttons
 document.getElementById("upBtn").addEventListener("click", () => changeGravity("up"));
 document.getElementById("downBtn").addEventListener("click", () => changeGravity("down"));
 document.getElementById("leftBtn").addEventListener("click", () => changeGravity("left"));
 document.getElementById("rightBtn").addEventListener("click", () => changeGravity("right"));
 
-// Pond
+// Pond background
 function drawPond() {
     ctx.fillStyle = "#318da0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.25)";
+
+    for (let i = 0; i < 12; i++) {
+        ctx.beginPath();
+        ctx.ellipse(
+            50 + i * 45,
+            50 + (i % 5) * 65,
+            18, 7, 0, 0, Math.PI * 2
+        );
+        ctx.stroke();
+    }
 
     const lilyPads = [
         { x: 100, y: 100 },
@@ -77,49 +86,59 @@ function drawPond() {
     });
 }
 
-// Gravity physics
+// Apply gravity
 function applyGravity() {
     if (gravity.direction === "down") {
         boat.velocityY += gravity.force;
-    } else if (gravity.direction === "up") {
-        boat.velocityY -= gravity.force;
-    } else if (gravity.direction === "left") {
-        boat.velocityX -= gravity.force;
-    } else if (gravity.direction === "right") {
-        boat.velocityX += gravity.force;
     }
 
-    boat.velocityX = Math.max(-gravity.maxSpeed,
-        Math.min(gravity.maxSpeed, boat.velocityX));
+    if (gravity.direction === "up") {
+        boat.velocityY -= gravity.force;
+    }
 
-    boat.velocityY = Math.max(-gravity.maxSpeed,
-        Math.min(gravity.maxSpeed, boat.velocityY));
+    if (gravity.direction === "left") {
+        boat.velocityX -= gravity.force;
+    }
 
-    boat.x += boat.velocityX;
-    boat.y += boat.velocityY;
+    if (gravity.direction === "right") {
+        boat.velocityX += gravity.force;
+    }
 }
 
-// Keyboard movement
+// Smooth movement
 function moveBoat() {
-    if (keys.ArrowUp) boat.y -= boat.speed;
-    if (keys.ArrowDown) boat.y += boat.speed;
-    if (keys.ArrowLeft) boat.x -= boat.speed;
-    if (keys.ArrowRight) boat.x += boat.speed;
 
-    boat.x = Math.max(45, Math.min(canvas.width - 45, boat.x));
-    boat.y = Math.max(20, Math.min(canvas.height - 25, boat.y));
+    // Keyboard acceleration
+    if (keys.ArrowUp) boat.velocityY -= boat.speed;
+    if (keys.ArrowDown) boat.velocityY += boat.speed;
+    if (keys.ArrowLeft) boat.velocityX -= boat.speed;
+    if (keys.ArrowRight) boat.velocityX += boat.speed;
 
-    // Stop gravity velocity at boundaries
-    if (boat.x <= 45 || boat.x >= canvas.width - 45) {
+    // Friction
+    boat.velocityX *= 0.96;
+    boat.velocityY *= 0.96;
+
+    // Maximum speed
+    boat.velocityX = Math.max(-4, Math.min(4, boat.velocityX));
+    boat.velocityY = Math.max(-4, Math.min(4, boat.velocityY));
+
+    // Update position
+    boat.x += boat.velocityX;
+    boat.y += boat.velocityY;
+
+    // Boundary collision
+    if (boat.x < 45 || boat.x > canvas.width - 45) {
+        boat.x = Math.max(45, Math.min(canvas.width - 45, boat.x));
         boat.velocityX = 0;
     }
 
-    if (boat.y <= 20 || boat.y >= canvas.height - 25) {
+    if (boat.y < 20 || boat.y > canvas.height - 25) {
+        boat.y = Math.max(20, Math.min(canvas.height - 25, boat.y));
         boat.velocityY = 0;
     }
 }
 
-// Boat design
+// Draw boat
 function drawBoat() {
     ctx.fillStyle = "rgba(0,0,0,0.2)";
     ctx.beginPath();
@@ -156,4 +175,4 @@ function gameLoop() {
 
 gameLoop();
 
-console.log("Phase 7: Four Direction Gravity Controls Ready!");
+console.log("Phase 8: Smooth Boat Physics Loaded!");
