@@ -120,3 +120,19 @@ canvas {
     cursor: pointer;
     font-size: 16px;
 }
+
+.gear-info {
+    margin-top: 18px;
+    padding: 15px;
+    background: #d5eddb;
+    border-radius: 12px;
+    color: #145c46;
+}
+
+.gear-info h3 {
+    margin-bottom: 8px;
+}
+
+.gear-info p {
+    font-size: 14px;
+}

@@ -25,6 +25,34 @@ const goal = {
 
 let gameCompleted = false;
 
+// Clockwork gears
+const gears = [
+    {
+        x: 160,
+        y: 150,
+        radius: 32,
+        teeth: 12,
+        angle: 0,
+        speed: 0.02
+    },
+    {
+        x: 420,
+        y: 210,
+        radius: 25,
+        teeth: 10,
+        angle: 0,
+        speed: -0.025
+    },
+    {
+        x: 300,
+        y: 90,
+        radius: 20,
+        teeth: 8,
+        angle: 0,
+        speed: 0.035
+    }
+];
+
 const keys = {
     ArrowUp: false,
     ArrowDown: false,
@@ -59,7 +87,7 @@ document.getElementById("downBtn").addEventListener("click", () => changeGravity
 document.getElementById("leftBtn").addEventListener("click", () => changeGravity("left"));
 document.getElementById("rightBtn").addEventListener("click", () => changeGravity("right"));
 
-// Draw pond
+// Pond
 function drawPond() {
     ctx.fillStyle = "#318da0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -106,47 +134,80 @@ function drawBoundary() {
 
 // Draw destination
 function drawGoal() {
-    ctx.save();
-
-    ctx.shadowColor = "#b5ff45";
-    ctx.shadowBlur = 20;
-
     ctx.fillStyle = "#a4e85b";
     ctx.beginPath();
     ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.shadowBlur = 0;
-
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
     ctx.fillStyle = "#145c46";
     ctx.font = "bold 13px Arial";
     ctx.textAlign = "center";
     ctx.fillText("GOAL", goal.x, goal.y + 5);
+}
+
+// Draw clockwork gear
+function drawGear(gear) {
+    ctx.save();
+
+    ctx.translate(gear.x, gear.y);
+    ctx.rotate(gear.angle);
+
+    // Gear teeth
+    ctx.fillStyle = "#b77936";
+
+    for (let i = 0; i < gear.teeth; i++) {
+        ctx.save();
+
+        ctx.rotate((Math.PI * 2 / gear.teeth) * i);
+
+        ctx.fillRect(
+            -6,
+            -gear.radius - 6,
+            12,
+            12
+        );
+
+        ctx.restore();
+    }
+
+    // Gear body
+    ctx.beginPath();
+    ctx.arc(0, 0, gear.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#d69b4d";
+    ctx.fill();
+
+    ctx.strokeStyle = "#70451f";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Inner circle
+    ctx.beginPath();
+    ctx.arc(0, 0, gear.radius * 0.55, 0, Math.PI * 2);
+    ctx.fillStyle = "#9b632c";
+    ctx.fill();
+
+    // Center hole
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#3d5260";
+    ctx.fill();
 
     ctx.restore();
 }
 
+// Update gears
+function updateGears() {
+    gears.forEach(gear => {
+        gear.angle += gear.speed;
+    });
+}
+
 // Gravity physics
 function applyGravity() {
-    if (gravity.direction === "down") {
-        boat.velocityY += gravity.force;
-    }
-
-    if (gravity.direction === "up") {
-        boat.velocityY -= gravity.force;
-    }
-
-    if (gravity.direction === "left") {
-        boat.velocityX -= gravity.force;
-    }
-
-    if (gravity.direction === "right") {
-        boat.velocityX += gravity.force;
-    }
+    if (gravity.direction === "down") boat.velocityY += gravity.force;
+    if (gravity.direction === "up") boat.velocityY -= gravity.force;
+    if (gravity.direction === "left") boat.velocityX -= gravity.force;
+    if (gravity.direction === "right") boat.velocityX += gravity.force;
 }
 
 // Boat movement
@@ -165,7 +226,6 @@ function moveBoat() {
     boat.x += boat.velocityX;
     boat.y += boat.velocityY;
 
-    // Pond boundaries
     if (boat.x < 52 || boat.x > canvas.width - 52) {
         boat.x = Math.max(52, Math.min(canvas.width - 52, boat.x));
         boat.velocityX = 0;
@@ -177,24 +237,20 @@ function moveBoat() {
     }
 }
 
-// Goal collision detection
+// Goal detection
 function checkGoal() {
     const dx = boat.x - goal.x;
     const dy = boat.y - goal.y;
 
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (distance < goal.radius + 25) {
+    if (Math.sqrt(dx * dx + dy * dy) < goal.radius + 25) {
         gameCompleted = true;
 
         document.getElementById("levelMessage").style.display = "block";
         document.getElementById("restartBtn").style.display = "block";
-
-        console.log("Level Completed!");
     }
 }
 
-// Draw boat
+// Boat design
 function drawBoat() {
     ctx.fillStyle = "rgba(0,0,0,0.2)";
     ctx.beginPath();
@@ -218,7 +274,7 @@ function drawBoat() {
     ctx.fillRect(boat.x - 12, boat.y - 12, 24, 8);
 }
 
-// Restart game
+// Restart
 document.getElementById("restartBtn").addEventListener("click", function() {
     boat.x = 300;
     boat.y = 240;
@@ -241,10 +297,14 @@ function gameLoop() {
         applyGravity();
         moveBoat();
         checkGoal();
+        updateGears();
     }
 
     drawPond();
     drawBoundary();
+
+    gears.forEach(drawGear);
+
     drawGoal();
     drawBoat();
 
@@ -253,4 +313,4 @@ function gameLoop() {
 
 gameLoop();
 
-console.log("Phase 10: Goal Detection Loaded!");
+console.log("Phase 11: Clockwork Gear Creation Loaded!");
