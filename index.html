@@ -11,73 +11,61 @@
 
     <main class="game-container">
 
+        <!-- HOME SCREEN -->
         <section id="homeScreen" class="screen">
-            <h1>🚣 Tilt Clockwork Ponds</h1>
-            <p>Explore the Magical Pond</p>
+            <h1>🌿 Tilt Clockwork Ponds</h1>
+            <p>Guide your boat through the magical pond!</p>
 
-            <div class="home-image">🌊 🛶 🌿</div>
-
-            <button id="instructionsBtn" class="secondary-btn">
-                Instructions
-            </button>
-
-            <button id="startBtn" class="main-btn">
-                Start Game
-            </button>
+            <button id="startBtn">Start Game</button>
+            <button id="instructionsBtn" class="secondary-btn">Instructions</button>
         </section>
 
+        <!-- INSTRUCTIONS -->
         <div id="instructionBox" class="modal">
             <div class="modal-content">
-                <h2>📜 Game Instructions</h2>
-                <p>🚣 Use arrow keys to move your boat.</p>
+                <h2>How to Play</h2>
+                <p>⬆️⬇️⬅️➡️ Move your boat using arrow keys.</p>
+                <p>W A S D keys can also be used.</p>
                 <p>🪙 Collect coins to increase your score.</p>
-                <p>❤️ You have 3 lives.</p>
-                <p>⏱️ Complete the game within 60 seconds.</p>
-                <p>⚠️ Avoid the moving obstacles.</p>
-                <p>🎯 Reach the green goal to complete the game.</p>
-
-                <button id="closeInstructionsBtn" class="main-btn">
-                    Close
-                </button>
+                <p>❤️ Collect hearts to gain extra lives.</p>
+                <p>🛡️ Shield protects you from obstacles.</p>
+                <p>⚡ Speed boost makes your boat faster.</p>
+                <p>🎯 Reach the green goal to complete the level.</p>
+                <p>You have limited lives and time!</p>
+                <button id="closeInstructionsBtn">Close</button>
             </div>
         </div>
 
-        <section id="gameScreen" class="screen" style="display:none;">
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="screen" style="display:none">
 
-            <h2>🌊 Magical Pond</h2>
+            <h2 id="gameHeading">Level 1</h2>
 
             <div class="game-info">
-                <div>❤️ Lives: <span id="livesDisplay">3</span></div>
-                <div>⏱️ Time: <span id="timerDisplay">60</span>s</div>
-                <div>🪙 Score: <span id="scoreDisplay">0</span></div>
+                <span id="livesDisplay">Lives: 3</span>
+                <span id="timerDisplay">Time: 60</span>
+                <span id="scoreDisplay">Score: 0</span>
+                <span id="levelDisplay">Level: 1</span>
             </div>
 
-            <div class="canvas-wrapper">
-                <canvas id="gameCanvas" width="600" height="420"></canvas>
-            </div>
+            <button id="pauseBtn" class="pause-btn">⏸ Pause</button>
 
-            <p class="controls-text">
-                Use ↑ ↓ ← → Arrow Keys to move your boat
-            </p>
+            <canvas id="gameCanvas" width="600" height="420"></canvas>
 
-            <button id="restartBtn" class="secondary-btn">
-                Restart Game
-            </button>
-
+            <p class="controls-text">Use Arrow Keys or W A S D to move</p>
         </section>
 
-        <section id="resultScreen" class="screen" style="display:none;">
-            <h1 id="resultTitle">🎉 Level Completed!</h1>
-            <p id="resultMessage">You reached the goal!</p>
-            <p id="finalScore">Final Score: 0</p>
+        <!-- RESULT SCREEN -->
+        <section id="resultScreen" class="screen" style="display:none">
+            <h1 id="resultTitle">Game Over</h1>
+            <p id="resultMessage"></p>
+            <h2 id="finalScore">Final Score: 0</h2>
 
-            <button id="playAgainBtn" class="main-btn">
-                Play Again
-            </button>
+            <p id="coinSummary"></p>
 
-            <button id="homeBtn" class="secondary-btn">
-                Home
-            </button>
+            <button id="nextLevelBtn" style="display:none">Next Level</button>
+            <button id="playAgainBtn">Play Again</button>
+            <button id="homeBtn" class="secondary-btn">Home</button>
         </section>
 
     </main>
