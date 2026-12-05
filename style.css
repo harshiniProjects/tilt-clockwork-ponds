@@ -1,0 +1,41 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #172f35;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-container {
+    text-align: center;
+    background: #e8f5e9;
+    padding: 50px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+h1 {
+    color: #176b55;
+    margin-bottom: 20px;
+}
+
+p {
+    color: #345;
+    margin: 12px 0;
+    font-size: 17px;
+}
+
+.status {
+    color: #16804a;
+    font-weight: bold;
+}
