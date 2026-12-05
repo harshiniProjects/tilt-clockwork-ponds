@@ -20,8 +20,13 @@ let lives = 3;
 let timeLeft = 60;
 let score = 0;
 let gameRunning = false;
+
 let invincible = false;
 let invincibleFrames = 0;
+
+let shieldActive = false;
+let shieldTime = 0;
+
 let timerInterval = null;
 let animationFrame = null;
 let bonusAwarded = false;
@@ -42,47 +47,51 @@ const goal = {
     radius: 23
 };
 
-// THREE OBSTACLES
+// OBSTACLES
 const obstacles = [
     {
-        x: 175,
-        y: 110,
-        width: 85,
-        height: 18,
-        speed: 1.5,
-        direction: 1,
-        min: 130,
-        max: 300
+        x: 175, y: 110,
+        width: 85, height: 18,
+        speed: 1.5, direction: 1,
+        min: 130, max: 300
     },
     {
-        x: 340,
-        y: 220,
-        width: 85,
-        height: 18,
-        speed: 1.8,
-        direction: -1,
-        min: 280,
-        max: 480
+        x: 340, y: 220,
+        width: 85, height: 18,
+        speed: 1.8, direction: -1,
+        min: 280, max: 480
     },
     {
-        x: 150,
-        y: 315,
-        width: 85,
-        height: 18,
-        speed: 1.3,
-        direction: 1,
-        min: 100,
-        max: 300
+        x: 150, y: 315,
+        width: 85, height: 18,
+        speed: 1.3, direction: 1,
+        min: 100, max: 300
     }
 ];
 
-// PHASE 17 - COINS
+// COINS
 const coins = [
     { x: 150, y: 55, collected: false },
     { x: 300, y: 65, collected: false },
     { x: 450, y: 165, collected: false },
     { x: 270, y: 270, collected: false },
     { x: 430, y: 355, collected: false }
+];
+
+// PHASE 18 - POWER UPS
+const powerUps = [
+    {
+        x: 350,
+        y: 65,
+        type: "heart",
+        collected: false
+    },
+    {
+        x: 100,
+        y: 250,
+        type: "shield",
+        collected: false
+    }
 ];
 
 // KEYBOARD
@@ -142,6 +151,10 @@ function startGame() {
     gameRunning = true;
     invincible = false;
     invincibleFrames = 0;
+
+    shieldActive = false;
+    shieldTime = 0;
+
     bonusAwarded = false;
 
     boat.x = 55;
@@ -156,14 +169,15 @@ function startGame() {
     obstacles[2].x = 150;
     obstacles[2].direction = 1;
 
-    // Reset all coins
     coins.forEach(coin => {
         coin.collected = false;
     });
 
-    livesDisplay.textContent = lives;
-    timerDisplay.textContent = timeLeft;
-    scoreDisplay.textContent = score;
+    powerUps.forEach(powerUp => {
+        powerUp.collected = false;
+    });
+
+    updateDisplays();
 
     instructionBox.style.display = "none";
     homeScreen.style.display = "none";
@@ -184,6 +198,13 @@ function startGame() {
     }, 1000);
 
     gameLoop();
+}
+
+// UPDATE DISPLAY
+function updateDisplays() {
+    livesDisplay.textContent = lives;
+    timerDisplay.textContent = timeLeft;
+    scoreDisplay.textContent = score;
 }
 
 // HOME
@@ -209,6 +230,7 @@ function endGame(won, message) {
     if (!gameRunning) return;
 
     gameRunning = false;
+
     clearInterval(timerInterval);
     clearKeys();
 
@@ -254,7 +276,7 @@ function updateObstacles() {
 
 // CHECK OBSTACLE COLLISION
 function checkCollision() {
-    if (invincible) return;
+    if (invincible || shieldActive) return;
 
     for (const obstacle of obstacles) {
         const boatLeft = boat.x - boat.width / 2;
@@ -282,6 +304,7 @@ function checkCollision() {
 
             invincible = true;
             invincibleFrames = 70;
+
             break;
         }
     }
@@ -298,7 +321,7 @@ function updateInvincibility() {
     }
 }
 
-// PHASE 17 - COLLECT COINS
+// COIN COLLECTION
 function collectCoins() {
     coins.forEach(coin => {
         if (coin.collected) return;
@@ -311,18 +334,56 @@ function collectCoins() {
         if (distance < 27) {
             coin.collected = true;
             score += 10;
-
             scoreDisplay.textContent = score;
         }
     });
 
-    // Bonus for collecting all coins
     const allCollected = coins.every(coin => coin.collected);
 
     if (allCollected && !bonusAwarded) {
         score += 20;
         bonusAwarded = true;
         scoreDisplay.textContent = score;
+    }
+}
+
+// PHASE 18 - POWER UP COLLECTION
+function collectPowerUps() {
+    powerUps.forEach(powerUp => {
+        if (powerUp.collected) return;
+
+        const distance = Math.hypot(
+            boat.x - powerUp.x,
+            boat.y - powerUp.y
+        );
+
+        if (distance < 28) {
+            powerUp.collected = true;
+            score += 15;
+
+            if (powerUp.type === "heart") {
+                lives = Math.min(5, lives + 1);
+                livesDisplay.textContent = lives;
+            }
+
+            if (powerUp.type === "shield") {
+                shieldActive = true;
+                shieldTime = 300;
+            }
+
+            scoreDisplay.textContent = score;
+        }
+    });
+}
+
+// SHIELD TIMER
+function updateShield() {
+    if (shieldActive) {
+        shieldTime--;
+
+        if (shieldTime <= 0) {
+            shieldActive = false;
+        }
     }
 }
 
@@ -343,7 +404,6 @@ function drawPond() {
     ctx.fillStyle = "#318da0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Water ripples
     ctx.strokeStyle = "rgba(255,255,255,0.25)";
     ctx.lineWidth = 1.5;
 
@@ -363,7 +423,6 @@ function drawPond() {
         ctx.stroke();
     }
 
-    // Lily pads
     const lilyPads = [
         { x: 120, y: 180 },
         { x: 450, y: 100 },
@@ -379,7 +438,6 @@ function drawPond() {
         ctx.fill();
     });
 
-    // Pond boundary
     ctx.strokeStyle = "#a5d6a7";
     ctx.lineWidth = 8;
     ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
@@ -434,13 +492,11 @@ function drawCoins() {
     coins.forEach(coin => {
         if (coin.collected) return;
 
-        // Coin glow
         ctx.beginPath();
         ctx.arc(coin.x, coin.y, 15, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 215, 0, 0.2)";
+        ctx.fillStyle = "rgba(255,215,0,0.2)";
         ctx.fill();
 
-        // Coin body
         ctx.beginPath();
         ctx.arc(coin.x, coin.y, 10, 0, Math.PI * 2);
         ctx.fillStyle = "#ffd700";
@@ -450,12 +506,44 @@ function drawCoins() {
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Coin symbol
         ctx.fillStyle = "#8b5a00";
         ctx.font = "bold 12px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("$", coin.x, coin.y);
+    });
+}
+
+// DRAW POWER UPS
+function drawPowerUps() {
+    powerUps.forEach(powerUp => {
+        if (powerUp.collected) return;
+
+        ctx.beginPath();
+        ctx.arc(powerUp.x, powerUp.y, 17, 0, Math.PI * 2);
+
+        ctx.fillStyle = powerUp.type === "heart"
+            ? "#ffb6c1"
+            : "#b5dcff";
+
+        ctx.fill();
+
+        ctx.strokeStyle = powerUp.type === "heart"
+            ? "#e63964"
+            : "#2678c9";
+
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.font = "bold 19px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            powerUp.type === "heart" ? "♥" : "S",
+            powerUp.x,
+            powerUp.y + 1
+        );
     });
 }
 
@@ -477,7 +565,6 @@ function drawGoal() {
     ctx.font = "bold 13px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-
     ctx.fillText("GOAL", goal.x, goal.y);
 }
 
@@ -485,11 +572,21 @@ function drawGoal() {
 function drawBoat() {
     ctx.save();
 
-    if (invincible && Math.floor(Date.now() / 100) % 2 === 0) {
-        ctx.globalAlpha = 0.35;
+    if (
+        (invincible || shieldActive) &&
+        Math.floor(Date.now() / 100) % 2 === 0
+    ) {
+        ctx.globalAlpha = 0.4;
     }
 
-    // Boat shadow
+    if (shieldActive) {
+        ctx.beginPath();
+        ctx.arc(boat.x, boat.y, 34, 0, Math.PI * 2);
+        ctx.strokeStyle = "#65d5ff";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+    }
+
     ctx.fillStyle = "rgba(0,0,0,0.2)";
 
     ctx.beginPath();
@@ -504,7 +601,6 @@ function drawBoat() {
     );
     ctx.fill();
 
-    // Boat body
     ctx.fillStyle = "#9b572b";
 
     ctx.beginPath();
@@ -519,7 +615,6 @@ function drawBoat() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Boat seat
     ctx.fillStyle = "#e2b77a";
     ctx.fillRect(boat.x - 7, boat.y - 11, 14, 6);
 
@@ -537,7 +632,11 @@ function gameLoop() {
     if (!gameRunning) return;
 
     updateInvincibility();
+    updateShield();
+
     collectCoins();
+    collectPowerUps();
+
     checkGoal();
 
     if (!gameRunning) return;
@@ -545,10 +644,11 @@ function gameLoop() {
     drawPond();
     drawGoal();
     drawCoins();
+    drawPowerUps();
     drawObstacles();
     drawBoat();
 
     animationFrame = requestAnimationFrame(gameLoop);
 }
 
-console.log("Phase 17: Coin Collection and Score System Loaded!");
+console.log("Phase 18: Power-Up System Loaded!");
