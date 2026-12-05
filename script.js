@@ -1,201 +1,608 @@
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+// SCREENS
 const homeScreen = document.getElementById("homeScreen");
 const gameScreen = document.getElementById("gameScreen");
 const resultScreen = document.getElementById("resultScreen");
 const instructionBox = document.getElementById("instructionBox");
 
+// BUTTONS
+const startBtn = document.getElementById("startBtn");
+const instructionsBtn = document.getElementById("instructionsBtn");
+const closeInstructionsBtn = document.getElementById("closeInstructionsBtn");
+const restartBtn = document.getElementById("restartBtn");
+const playAgainBtn = document.getElementById("playAgainBtn");
+const homeBtn = document.getElementById("homeBtn");
+
+// DISPLAY
 const livesDisplay = document.getElementById("livesDisplay");
 const timerDisplay = document.getElementById("timerDisplay");
 const scoreDisplay = document.getElementById("scoreDisplay");
-
 const resultTitle = document.getElementById("resultTitle");
 const resultMessage = document.getElementById("resultMessage");
 const finalScore = document.getElementById("finalScore");
 
-let lives = 3;
-let timeLeft = 60;
+// GAME SETTINGS
+let level = 1;
 let score = 0;
+let lives = 3;
+let time = 60;
+
 let gameRunning = false;
-
-let invincible = false;
-let invincibleFrames = 0;
-
-let shieldActive = false;
-let shieldTime = 0;
-
-let speedBoostActive = false;
-let speedBoostTime = 0;
-
+let animationId = null;
 let timerInterval = null;
-let animationFrame = null;
-let bonusAwarded = false;
 
+let shieldTime = 0;
+let speedTime = 0;
+let hitCooldown = 0;
+let allCoinsBonusGiven = false;
+
+// BOAT
 const boat = {
     x: 55,
     y: 55,
     width: 38,
     height: 25,
+    normalSpeed: 3.5,
     speed: 3.5
 };
 
+// GOAL
 const goal = {
     x: 535,
     y: 355,
     radius: 23
 };
 
-const obstacles = [
-    {
-        x: 175, y: 110, width: 85, height: 18,
-        speed: 1.5, direction: 1, min: 130, max: 300
-    },
-    {
-        x: 340, y: 220, width: 85, height: 18,
-        speed: 1.8, direction: -1, min: 280, max: 480
-    },
-    {
-        x: 150, y: 315, width: 85, height: 18,
-        speed: 1.3, direction: 1, min: 100, max: 300
+// KEYBOARD
+const keys = {};
+
+document.addEventListener("keydown", (event) => {
+    keys[event.key.toLowerCase()] = true;
+
+    if (
+        ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(
+            event.key.toLowerCase()
+        )
+    ) {
+        event.preventDefault();
     }
-];
-
-const coins = [
-    { x: 150, y: 55, collected: false },
-    { x: 300, y: 65, collected: false },
-    { x: 450, y: 165, collected: false },
-    { x: 270, y: 270, collected: false },
-    { x: 430, y: 355, collected: false }
-];
-
-// POWER UPS
-const powerUps = [
-    { x: 350, y: 65, type: "heart", collected: false },
-    { x: 100, y: 250, type: "shield", collected: false },
-    { x: 490, y: 270, type: "speed", collected: false }
-];
-
-const keys = {
-    ArrowUp: false,
-    ArrowDown: false,
-    ArrowLeft: false,
-    ArrowRight: false
-};
-
-// BUTTON EVENTS
-document.getElementById("instructionsBtn").addEventListener("click", () => {
-    instructionBox.style.display = "flex";
 });
 
-document.getElementById("closeInstructionsBtn").addEventListener("click", () => {
+document.addEventListener("keyup", (event) => {
+    keys[event.key.toLowerCase()] = false;
+});
+
+// COINS
+let coins = [];
+
+// POWER UPS
+let powerUps = [];
+
+// OBSTACLES
+let obstacles = [];
+
+// CREATE LEVEL
+function createLevel(currentLevel) {
+    if (currentLevel === 1) {
+        time = 60;
+
+        obstacles = [
+            {
+                x: 175, y: 110, width: 85, height: 18,
+                speed: 1.5, direction: 1, min: 130, max: 300
+            },
+            {
+                x: 340, y: 220, width: 85, height: 18,
+                speed: 1.8, direction: -1, min: 280, max: 480
+            },
+            {
+                x: 150, y: 315, width: 85, height: 18,
+                speed: 1.3, direction: 1, min: 100, max: 300
+            }
+        ];
+
+        goal.x = 535;
+        goal.y = 355;
+
+    } else {
+        time = 50;
+
+        obstacles = [
+            {
+                x: 150, y: 100, width: 90, height: 18,
+                speed: 2.5, direction: 1, min: 100, max: 300
+            },
+            {
+                x: 350, y: 180, width: 90, height: 18,
+                speed: 2.8, direction: -1, min: 280, max: 480
+            },
+            {
+                x: 120, y: 280, width: 90, height: 18,
+                speed: 2.4, direction: 1, min: 80, max: 300
+            },
+            {
+                x: 350, y: 350, width: 90, height: 18,
+                speed: 2.6, direction: -1, min: 280, max: 480
+            }
+        ];
+
+        goal.x = 535;
+        goal.y = 55;
+    }
+
+    coins = [
+        { x: 150, y: 55, collected: false },
+        { x: 300, y: 65, collected: false },
+        { x: 450, y: 165, collected: false },
+        { x: 270, y: 270, collected: false },
+        { x: 430, y: 355, collected: false }
+    ];
+
+    powerUps = [
+        { x: 350, y: 65, type: "heart", collected: false },
+        { x: 100, y: 250, type: "shield", collected: false },
+        { x: 490, y: 270, type: "speed", collected: false }
+    ];
+
+    boat.x = 55;
+    boat.y = 55;
+    boat.speed = boat.normalSpeed;
+
+    shieldTime = 0;
+    speedTime = 0;
+    hitCooldown = 0;
+    allCoinsBonusGiven = false;
+
+    updateDisplays();
+}
+
+// BUTTON EVENTS
+startBtn.addEventListener("click", () => {
+    level = 1;
+    score = 0;
+    lives = 3;
+    startGame();
+});
+
+instructionsBtn.addEventListener("click", () => {
+    instructionBox.style.display = "block";
+});
+
+closeInstructionsBtn.addEventListener("click", () => {
     instructionBox.style.display = "none";
 });
 
-document.getElementById("startBtn").addEventListener("click", startGame);
-document.getElementById("restartBtn").addEventListener("click", startGame);
-document.getElementById("playAgainBtn").addEventListener("click", startGame);
-document.getElementById("homeBtn").addEventListener("click", goHome);
-
-// KEYBOARD
-document.addEventListener("keydown", event => {
-    if (keys.hasOwnProperty(event.key) && gameRunning) {
-        event.preventDefault();
-        keys[event.key] = true;
-    }
+restartBtn.addEventListener("click", () => {
+    level = 1;
+    score = 0;
+    lives = 3;
+    startGame();
 });
 
-document.addEventListener("keyup", event => {
-    if (keys.hasOwnProperty(event.key)) {
-        keys[event.key] = false;
-    }
+playAgainBtn.addEventListener("click", () => {
+    level = 1;
+    score = 0;
+    lives = 3;
+    startGame();
 });
 
-function clearKeys() {
-    Object.keys(keys).forEach(key => keys[key] = false);
+homeBtn.addEventListener("click", goHome);
+
+// NEXT LEVEL BUTTON
+let nextLevelBtn = document.getElementById("nextLevelBtn");
+
+if (!nextLevelBtn) {
+    nextLevelBtn = document.createElement("button");
+    nextLevelBtn.id = "nextLevelBtn";
+    nextLevelBtn.textContent = "Next Level";
+    nextLevelBtn.style.padding = "12px 25px";
+    nextLevelBtn.style.margin = "10px";
+    nextLevelBtn.style.border = "none";
+    nextLevelBtn.style.borderRadius = "8px";
+    nextLevelBtn.style.background = "#168b65";
+    nextLevelBtn.style.color = "white";
+    nextLevelBtn.style.fontSize = "16px";
+    nextLevelBtn.style.cursor = "pointer";
+
+    resultScreen.appendChild(nextLevelBtn);
 }
+
+nextLevelBtn.addEventListener("click", () => {
+    if (level === 1) {
+        level = 2;
+        startGame();
+    }
+});
 
 // START GAME
 function startGame() {
     clearInterval(timerInterval);
 
-    if (animationFrame) cancelAnimationFrame(animationFrame);
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+    }
 
-    lives = 3;
-    timeLeft = 60;
-    score = 0;
+    createLevel(level);
 
-    gameRunning = true;
-    invincible = false;
-    invincibleFrames = 0;
-
-    shieldActive = false;
-    shieldTime = 0;
-
-    speedBoostActive = false;
-    speedBoostTime = 0;
-
-    bonusAwarded = false;
-
-    boat.x = 55;
-    boat.y = 55;
-    boat.speed = 3.5;
-
-    obstacles[0].x = 175;
-    obstacles[0].direction = 1;
-
-    obstacles[1].x = 340;
-    obstacles[1].direction = -1;
-
-    obstacles[2].x = 150;
-    obstacles[2].direction = 1;
-
-    coins.forEach(coin => coin.collected = false);
-    powerUps.forEach(item => item.collected = false);
-
-    updateDisplays();
-
-    instructionBox.style.display = "none";
     homeScreen.style.display = "none";
     resultScreen.style.display = "none";
     gameScreen.style.display = "block";
 
-    clearKeys();
+    if (instructionBox) {
+        instructionBox.style.display = "none";
+    }
+
+    gameRunning = true;
+
+    nextLevelBtn.style.display = "none";
+
+    updateDisplays();
+    gameLoop();
 
     timerInterval = setInterval(() => {
         if (!gameRunning) return;
 
-        timeLeft--;
-        timerDisplay.textContent = timeLeft;
+        time--;
+        updateDisplays();
 
-        if (timeLeft <= 0) {
-            endGame(false, "Time is over! Try again.");
+        if (time <= 0) {
+            endGame(false, "Time is up! Try again.");
         }
     }, 1000);
-
-    gameLoop();
 }
 
+// UPDATE DISPLAY
 function updateDisplays() {
-    livesDisplay.textContent = lives;
-    timerDisplay.textContent = timeLeft;
-    scoreDisplay.textContent = score;
+    livesDisplay.textContent = "Lives: " + lives;
+    timerDisplay.textContent = "Time: " + time;
+    scoreDisplay.textContent = "Score: " + score;
+
+    let levelDisplay = document.getElementById("levelDisplay");
+
+    if (!levelDisplay) {
+        levelDisplay = document.createElement("span");
+        levelDisplay.id = "levelDisplay";
+        levelDisplay.style.marginLeft = "12px";
+        levelDisplay.style.fontWeight = "bold";
+
+        const infoArea = livesDisplay.parentElement;
+
+        if (infoArea) {
+            infoArea.appendChild(levelDisplay);
+        }
+    }
+
+    levelDisplay.textContent = "Level: " + level;
 }
 
-// HOME
-function goHome() {
-    gameRunning = false;
-    clearInterval(timerInterval);
+// BOAT MOVEMENT
+function moveBoat() {
+    if (keys["arrowup"] || keys["w"]) {
+        boat.y -= boat.speed;
+    }
 
-    if (animationFrame) cancelAnimationFrame(animationFrame);
+    if (keys["arrowdown"] || keys["s"]) {
+        boat.y += boat.speed;
+    }
 
-    clearKeys();
+    if (keys["arrowleft"] || keys["a"]) {
+        boat.x -= boat.speed;
+    }
 
-    gameScreen.style.display = "none";
-    resultScreen.style.display = "none";
-    instructionBox.style.display = "none";
-    homeScreen.style.display = "block";
+    if (keys["arrowright"] || keys["d"]) {
+        boat.x += boat.speed;
+    }
+
+    // KEEP BOAT INSIDE CANVAS
+    boat.x = Math.max(0, Math.min(canvas.width - boat.width, boat.x));
+    boat.y = Math.max(0, Math.min(canvas.height - boat.height, boat.y));
+}
+
+// UPDATE OBSTACLES
+function updateObstacles() {
+    obstacles.forEach((obstacle) => {
+        obstacle.x += obstacle.speed * obstacle.direction;
+
+        if (obstacle.x <= obstacle.min || obstacle.x + obstacle.width >= obstacle.max) {
+            obstacle.direction *= -1;
+        }
+    });
+}
+
+// COLLISION CHECK
+function isColliding(rect1, rect2) {
+    return (
+        rect1.x < rect2.x + rect2.width &&
+        rect1.x + rect1.width > rect2.x &&
+        rect1.y < rect2.y + rect2.height &&
+        rect1.y + rect1.height > rect2.y
+    );
+}
+
+// OBSTACLE COLLISION
+function checkCollision() {
+    if (hitCooldown > 0) {
+        hitCooldown--;
+        return;
+    }
+
+    for (const obstacle of obstacles) {
+        if (isColliding(boat, obstacle)) {
+            if (shieldTime > 0) {
+                return;
+            }
+
+            lives--;
+            hitCooldown = 60;
+            updateDisplays();
+
+            boat.x = 55;
+            boat.y = 55;
+
+            if (lives <= 0) {
+                endGame(false, "You lost all your lives!");
+            }
+
+            return;
+        }
+    }
+}
+
+// COLLECT COINS
+function collectCoins() {
+    coins.forEach((coin) => {
+        if (coin.collected) return;
+
+        const distance = Math.hypot(
+            boat.x + boat.width / 2 - coin.x,
+            boat.y + boat.height / 2 - coin.y
+        );
+
+        if (distance < 22) {
+            coin.collected = true;
+            score += 10;
+            updateDisplays();
+        }
+    });
+
+    const allCollected = coins.every((coin) => coin.collected);
+
+    if (allCollected && !allCoinsBonusGiven) {
+        score += 20;
+        allCoinsBonusGiven = true;
+        updateDisplays();
+    }
+}
+
+// COLLECT POWER UPS
+function collectPowerUps() {
+    powerUps.forEach((power) => {
+        if (power.collected) return;
+
+        const distance = Math.hypot(
+            boat.x + boat.width / 2 - power.x,
+            boat.y + boat.height / 2 - power.y
+        );
+
+        if (distance < 25) {
+            power.collected = true;
+            score += 15;
+
+            if (power.type === "heart") {
+                lives = Math.min(lives + 1, 5);
+            }
+
+            if (power.type === "shield") {
+                shieldTime = 300;
+            }
+
+            if (power.type === "speed") {
+                speedTime = 300;
+                boat.speed = 6.5;
+            }
+
+            updateDisplays();
+        }
+    });
+}
+
+// UPDATE POWER UPS
+function updateProtection() {
+    if (shieldTime > 0) {
+        shieldTime--;
+    }
+
+    if (speedTime > 0) {
+        speedTime--;
+
+        if (speedTime === 0) {
+            boat.speed = boat.normalSpeed;
+        }
+    }
+}
+
+// CHECK GOAL
+function checkGoal() {
+    const distance = Math.hypot(
+        boat.x + boat.width / 2 - goal.x,
+        boat.y + boat.height / 2 - goal.y
+    );
+
+    if (distance < goal.radius + 15) {
+        if (level === 1) {
+            score += 50;
+            endGame(true, "Level 1 completed! Level 2 is unlocked.");
+        } else {
+            score += 100;
+            endGame(true, "Amazing! You completed all levels!");
+        }
+    }
+}
+
+// DRAW BACKGROUND
+function drawBackground() {
+    ctx.fillStyle = "#9be7e5";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // WATER LINES
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 2;
+
+    for (let y = 40; y < canvas.height; y += 55) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
+}
+
+// DRAW BOAT
+function drawBoat() {
+    ctx.save();
+
+    if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) {
+        ctx.globalAlpha = 0.5;
+    }
+
+    if (shieldTime > 0) {
+        ctx.beginPath();
+        ctx.arc(
+            boat.x + boat.width / 2,
+            boat.y + boat.height / 2,
+            27,
+            0,
+            Math.PI * 2
+        );
+        ctx.strokeStyle = "#1677ff";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+    }
+
+    if (speedTime > 0) {
+        ctx.beginPath();
+        ctx.arc(
+            boat.x + boat.width / 2,
+            boat.y + boat.height / 2,
+            32,
+            0,
+            Math.PI * 2
+        );
+        ctx.strokeStyle = "#ffcc00";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = "#8b4513";
+    ctx.beginPath();
+    ctx.moveTo(boat.x, boat.y);
+    ctx.lineTo(boat.x + boat.width, boat.y);
+    ctx.lineTo(boat.x + boat.width - 8, boat.y + boat.height);
+    ctx.lineTo(boat.x + 8, boat.y + boat.height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(boat.x + 15, boat.y - 12, 3, 13);
+
+    ctx.fillStyle = "#ffefb0";
+    ctx.beginPath();
+    ctx.moveTo(boat.x + 18, boat.y - 10);
+    ctx.lineTo(boat.x + 18, boat.y + 1);
+    ctx.lineTo(boat.x + 31, boat.y + 1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+}
+
+// DRAW GOAL
+function drawGoal() {
+    ctx.beginPath();
+    ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#20a45b";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(goal.x, goal.y, goal.radius - 7, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("G", goal.x, goal.y + 5);
+}
+
+// DRAW COINS
+function drawCoins() {
+    coins.forEach((coin) => {
+        if (coin.collected) return;
+
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffd700";
+        ctx.fill();
+
+        ctx.strokeStyle = "#c58b00";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    });
+}
+
+// DRAW POWER UPS
+function drawPowerUps() {
+    powerUps.forEach((power) => {
+        if (power.collected) return;
+
+        ctx.beginPath();
+        ctx.arc(power.x, power.y, 13, 0, Math.PI * 2);
+
+        if (power.type === "heart") {
+            ctx.fillStyle = "#ff4b6e";
+        } else if (power.type === "shield") {
+            ctx.fillStyle = "#1677ff";
+        } else {
+            ctx.fillStyle = "#ffcc00";
+        }
+
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 15px Arial";
+        ctx.textAlign = "center";
+
+        if (power.type === "heart") {
+            ctx.fillText("+", power.x, power.y + 5);
+        } else if (power.type === "shield") {
+            ctx.fillText("S", power.x, power.y + 5);
+        } else {
+            ctx.fillText("⚡", power.x, power.y + 5);
+        }
+    });
+}
+
+// DRAW OBSTACLES
+function drawObstacles() {
+    obstacles.forEach((obstacle) => {
+        ctx.fillStyle = "#654321";
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+
+        ctx.fillStyle = "#9b6b35";
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            5
+        );
+    });
 }
 
 // END GAME
@@ -204,364 +611,66 @@ function endGame(won, message) {
 
     gameRunning = false;
     clearInterval(timerInterval);
-    clearKeys();
 
-    if (won) {
-        resultTitle.textContent = "🎉 Level Completed!";
-        resultMessage.textContent = "Amazing! You reached the goal!";
-    } else {
-        resultTitle.textContent = "💔 Game Over!";
-        resultMessage.textContent = message;
+    if (animationId) {
+        cancelAnimationFrame(animationId);
     }
-
-    finalScore.textContent = "Final Score: " + score;
 
     gameScreen.style.display = "none";
     resultScreen.style.display = "block";
+
+    resultTitle.textContent = won ? "Congratulations!" : "Game Over";
+    resultMessage.textContent = message;
+    finalScore.textContent = "Final Score: " + score;
+
+    nextLevelBtn.style.display =
+        won && level === 1 ? "inline-block" : "none";
+
+    playAgainBtn.style.display = "inline-block";
 }
 
-// BOAT MOVEMENT
-function moveBoat() {
-    if (keys.ArrowUp) boat.y -= boat.speed;
-    if (keys.ArrowDown) boat.y += boat.speed;
-    if (keys.ArrowLeft) boat.x -= boat.speed;
-    if (keys.ArrowRight) boat.x += boat.speed;
+// GO HOME
+function goHome() {
+    gameRunning = false;
 
-    boat.x = Math.max(25, Math.min(canvas.width - 25, boat.x));
-    boat.y = Math.max(25, Math.min(canvas.height - 25, boat.y));
-}
+    clearInterval(timerInterval);
 
-// OBSTACLES
-function updateObstacles() {
-    obstacles.forEach(obstacle => {
-        obstacle.x += obstacle.speed * obstacle.direction;
-
-        if (
-            obstacle.x <= obstacle.min ||
-            obstacle.x + obstacle.width >= obstacle.max
-        ) {
-            obstacle.direction *= -1;
-        }
-    });
-}
-
-// COLLISION
-function checkCollision() {
-    if (invincible || shieldActive) return;
-
-    for (const obstacle of obstacles) {
-        const hit =
-            boat.x + boat.width / 2 > obstacle.x &&
-            boat.x - boat.width / 2 < obstacle.x + obstacle.width &&
-            boat.y + boat.height / 2 > obstacle.y &&
-            boat.y - boat.height / 2 < obstacle.y + obstacle.height;
-
-        if (hit) {
-            lives--;
-            livesDisplay.textContent = lives;
-
-            if (lives <= 0) {
-                endGame(false, "You lost all your lives!");
-                return;
-            }
-
-            boat.x = 55;
-            boat.y = 55;
-
-            invincible = true;
-            invincibleFrames = 70;
-            break;
-        }
-    }
-}
-
-// PROTECTION
-function updateProtection() {
-    if (invincible) {
-        invincibleFrames--;
-
-        if (invincibleFrames <= 0) {
-            invincible = false;
-        }
+    if (animationId) {
+        cancelAnimationFrame(animationId);
     }
 
-    if (shieldActive) {
-        shieldTime--;
+    resultScreen.style.display = "none";
+    gameScreen.style.display = "none";
+    homeScreen.style.display = "block";
 
-        if (shieldTime <= 0) {
-            shieldActive = false;
-        }
-    }
-}
-
-// COINS
-function collectCoins() {
-    coins.forEach(coin => {
-        if (coin.collected) return;
-
-        if (Math.hypot(boat.x - coin.x, boat.y - coin.y) < 27) {
-            coin.collected = true;
-            score += 10;
-            scoreDisplay.textContent = score;
-        }
-    });
-
-    if (coins.every(coin => coin.collected) && !bonusAwarded) {
-        score += 20;
-        bonusAwarded = true;
-        scoreDisplay.textContent = score;
-    }
-}
-
-// POWER UPS
-function collectPowerUps() {
-    powerUps.forEach(powerUp => {
-        if (powerUp.collected) return;
-
-        if (Math.hypot(boat.x - powerUp.x, boat.y - powerUp.y) < 28) {
-            powerUp.collected = true;
-            score += 15;
-
-            if (powerUp.type === "heart") {
-                lives = Math.min(5, lives + 1);
-                livesDisplay.textContent = lives;
-            }
-
-            if (powerUp.type === "shield") {
-                shieldActive = true;
-                shieldTime = 300;
-            }
-
-            if (powerUp.type === "speed") {
-                speedBoostActive = true;
-                speedBoostTime = 300;
-                boat.speed = 6.5;
-            }
-
-            scoreDisplay.textContent = score;
-        }
-    });
-}
-
-// SPEED BOOST TIMER
-function updateSpeedBoost() {
-    if (speedBoostActive) {
-        speedBoostTime--;
-
-        if (speedBoostTime <= 0) {
-            speedBoostActive = false;
-            boat.speed = 3.5;
-        }
-    }
-}
-
-// GOAL
-function checkGoal() {
-    if (Math.hypot(boat.x - goal.x, boat.y - goal.y) < goal.radius + 15) {
-        endGame(true);
-    }
-}
-
-// POND
-function drawPond() {
-    ctx.fillStyle = "#318da0";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.strokeStyle = "rgba(255,255,255,0.25)";
-    ctx.lineWidth = 1.5;
-
-    for (let i = 0; i < 12; i++) {
-        ctx.beginPath();
-        ctx.ellipse(40 + i * 48, 45 + (i % 5) * 75, 17, 6, 0, 0, Math.PI * 2);
-        ctx.stroke();
-    }
-
-    const lilyPads = [
-        { x: 120, y: 180 },
-        { x: 450, y: 100 },
-        { x: 300, y: 340 }
-    ];
-
-    lilyPads.forEach(pad => {
-        ctx.fillStyle = "#398b50";
-        ctx.beginPath();
-        ctx.arc(pad.x, pad.y, 25, 0.3, Math.PI * 1.9);
-        ctx.lineTo(pad.x, pad.y);
-        ctx.fill();
-    });
-
-    ctx.strokeStyle = "#a5d6a7";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
-}
-
-// DRAW OBSTACLES
-function drawObstacles() {
-    obstacles.forEach(obstacle => {
-        ctx.fillStyle = "#966037";
-        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-
-        ctx.strokeStyle = "#57351d";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-    });
-}
-
-// DRAW COINS
-function drawCoins() {
-    coins.forEach(coin => {
-        if (coin.collected) return;
-
-        ctx.beginPath();
-        ctx.arc(coin.x, coin.y, 10, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffd700";
-        ctx.fill();
-
-        ctx.strokeStyle = "#b8860b";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#8b5a00";
-        ctx.font = "bold 12px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("$", coin.x, coin.y);
-    });
-}
-
-// DRAW POWER UPS
-function drawPowerUps() {
-    powerUps.forEach(powerUp => {
-        if (powerUp.collected) return;
-
-        ctx.beginPath();
-        ctx.arc(powerUp.x, powerUp.y, 17, 0, Math.PI * 2);
-
-        ctx.fillStyle =
-            powerUp.type === "heart" ? "#ffb6c1" :
-            powerUp.type === "shield" ? "#b5dcff" : "#fff176";
-
-        ctx.fill();
-
-        ctx.strokeStyle =
-            powerUp.type === "heart" ? "#e63964" :
-            powerUp.type === "shield" ? "#2678c9" : "#d69e00";
-
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.font = "bold 19px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        ctx.fillStyle = "#333";
-        ctx.fillText(
-            powerUp.type === "heart" ? "♥" :
-            powerUp.type === "shield" ? "S" : "⚡",
-            powerUp.x,
-            powerUp.y
-        );
-    });
-}
-
-// DRAW GOAL
-function drawGoal() {
-    ctx.fillStyle = "rgba(164,232,91,0.25)";
-    ctx.beginPath();
-    ctx.arc(goal.x, goal.y, 32, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#a4e85b";
-    ctx.beginPath();
-    ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#145c46";
-    ctx.font = "bold 13px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("GOAL", goal.x, goal.y);
-}
-
-// DRAW BOAT
-function drawBoat() {
-    ctx.save();
-
-    if (
-        (invincible || shieldActive) &&
-        Math.floor(Date.now() / 100) % 2 === 0
-    ) {
-        ctx.globalAlpha = 0.4;
-    }
-
-    if (shieldActive) {
-        ctx.beginPath();
-        ctx.arc(boat.x, boat.y, 34, 0, Math.PI * 2);
-        ctx.strokeStyle = "#65d5ff";
-        ctx.lineWidth = 4;
-        ctx.stroke();
-    }
-
-    if (speedBoostActive) {
-        ctx.beginPath();
-        ctx.arc(boat.x, boat.y, 30, 0, Math.PI * 2);
-        ctx.strokeStyle = "#ffeb3b";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-    }
-
-    ctx.fillStyle = "rgba(0,0,0,0.2)";
-    ctx.beginPath();
-    ctx.ellipse(boat.x, boat.y + 10, 25, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#9b572b";
-    ctx.beginPath();
-    ctx.moveTo(boat.x - 25, boat.y - 9);
-    ctx.lineTo(boat.x + 25, boat.y - 9);
-    ctx.lineTo(boat.x + 17, boat.y + 12);
-    ctx.lineTo(boat.x - 17, boat.y + 12);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = "#5b321b";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = "#e2b77a";
-    ctx.fillRect(boat.x - 7, boat.y - 11, 14, 6);
-
-    ctx.restore();
+    nextLevelBtn.style.display = "none";
 }
 
 // GAME LOOP
 function gameLoop() {
     if (!gameRunning) return;
 
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawBackground();
+
     moveBoat();
     updateObstacles();
+    updateProtection();
+
     checkCollision();
 
     if (!gameRunning) return;
 
-    updateProtection();
-    updateSpeedBoost();
-
     collectCoins();
     collectPowerUps();
-
     checkGoal();
 
-    if (!gameRunning) return;
-
-    drawPond();
     drawGoal();
     drawCoins();
     drawPowerUps();
     drawObstacles();
     drawBoat();
 
-    animationFrame = requestAnimationFrame(gameLoop);
+    animationId = requestAnimationFrame(gameLoop);
 }
-
-console.log("Phase 19: Boat Speed Boost System Loaded!");
