@@ -11,7 +11,6 @@
 
     <main class="game-container">
 
-        <!-- HOME SCREEN -->
         <section id="homeScreen" class="screen">
             <h1>🚣 Tilt Clockwork Ponds</h1>
             <p>Explore the Magical Pond</p>
@@ -27,12 +26,11 @@
             </button>
         </section>
 
-        <!-- INSTRUCTIONS MESSAGE BOX -->
         <div id="instructionBox" class="modal">
             <div class="modal-content">
                 <h2>📜 Game Instructions</h2>
-
-                <p>🚣 Move your boat using the arrow keys.</p>
+                <p>🚣 Use arrow keys to move your boat.</p>
+                <p>🪙 Collect coins to increase your score.</p>
                 <p>❤️ You have 3 lives.</p>
                 <p>⏱️ Complete the game within 60 seconds.</p>
                 <p>⚠️ Avoid the moving obstacles.</p>
@@ -44,7 +42,6 @@
             </div>
         </div>
 
-        <!-- GAME SCREEN -->
         <section id="gameScreen" class="screen" style="display:none;">
 
             <h2>🌊 Magical Pond</h2>
@@ -52,6 +49,7 @@
             <div class="game-info">
                 <div>❤️ Lives: <span id="livesDisplay">3</span></div>
                 <div>⏱️ Time: <span id="timerDisplay">60</span>s</div>
+                <div>🪙 Score: <span id="scoreDisplay">0</span></div>
             </div>
 
             <div class="canvas-wrapper">
@@ -68,10 +66,10 @@
 
         </section>
 
-        <!-- RESULT SCREEN -->
         <section id="resultScreen" class="screen" style="display:none;">
-            <h1 id="resultTitle">🎉 Completed!</h1>
+            <h1 id="resultTitle">🎉 Level Completed!</h1>
             <p id="resultMessage">You reached the goal!</p>
+            <p id="finalScore">Final Score: 0</p>
 
             <button id="playAgainBtn" class="main-btn">
                 Play Again

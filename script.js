@@ -9,18 +9,22 @@ const instructionBox = document.getElementById("instructionBox");
 
 const livesDisplay = document.getElementById("livesDisplay");
 const timerDisplay = document.getElementById("timerDisplay");
+const scoreDisplay = document.getElementById("scoreDisplay");
 
 const resultTitle = document.getElementById("resultTitle");
 const resultMessage = document.getElementById("resultMessage");
+const finalScore = document.getElementById("finalScore");
 
 // GAME SETTINGS
 let lives = 3;
 let timeLeft = 60;
+let score = 0;
 let gameRunning = false;
 let invincible = false;
 let invincibleFrames = 0;
 let timerInterval = null;
 let animationFrame = null;
+let bonusAwarded = false;
 
 // BOAT
 const boat = {
@@ -38,7 +42,7 @@ const goal = {
     radius: 23
 };
 
-// ONLY THREE OBSTACLES
+// THREE OBSTACLES
 const obstacles = [
     {
         x: 175,
@@ -72,6 +76,15 @@ const obstacles = [
     }
 ];
 
+// PHASE 17 - COINS
+const coins = [
+    { x: 150, y: 55, collected: false },
+    { x: 300, y: 65, collected: false },
+    { x: 450, y: 165, collected: false },
+    { x: 270, y: 270, collected: false },
+    { x: 430, y: 355, collected: false }
+];
+
 // KEYBOARD
 const keys = {
     ArrowUp: false,
@@ -90,10 +103,8 @@ document.getElementById("closeInstructionsBtn").addEventListener("click", () => 
 });
 
 document.getElementById("startBtn").addEventListener("click", startGame);
-
 document.getElementById("restartBtn").addEventListener("click", startGame);
 document.getElementById("playAgainBtn").addEventListener("click", startGame);
-
 document.getElementById("homeBtn").addEventListener("click", goHome);
 
 // KEYBOARD EVENTS
@@ -110,7 +121,6 @@ document.addEventListener("keyup", event => {
     }
 });
 
-// RESET KEYS
 function clearKeys() {
     Object.keys(keys).forEach(key => {
         keys[key] = false;
@@ -127,15 +137,16 @@ function startGame() {
 
     lives = 3;
     timeLeft = 60;
+    score = 0;
 
     gameRunning = true;
     invincible = false;
     invincibleFrames = 0;
+    bonusAwarded = false;
 
     boat.x = 55;
     boat.y = 55;
 
-    // Reset obstacles
     obstacles[0].x = 175;
     obstacles[0].direction = 1;
 
@@ -145,8 +156,14 @@ function startGame() {
     obstacles[2].x = 150;
     obstacles[2].direction = 1;
 
+    // Reset all coins
+    coins.forEach(coin => {
+        coin.collected = false;
+    });
+
     livesDisplay.textContent = lives;
     timerDisplay.textContent = timeLeft;
+    scoreDisplay.textContent = score;
 
     instructionBox.style.display = "none";
     homeScreen.style.display = "none";
@@ -155,7 +172,6 @@ function startGame() {
 
     clearKeys();
 
-    // START TIMER
     timerInterval = setInterval(() => {
         if (!gameRunning) return;
 
@@ -193,7 +209,6 @@ function endGame(won, message) {
     if (!gameRunning) return;
 
     gameRunning = false;
-
     clearInterval(timerInterval);
     clearKeys();
 
@@ -206,6 +221,8 @@ function endGame(won, message) {
         resultMessage.textContent = message;
     }
 
+    finalScore.textContent = "Final Score: " + score;
+
     gameScreen.style.display = "none";
     resultScreen.style.display = "block";
 }
@@ -217,7 +234,6 @@ function moveBoat() {
     if (keys.ArrowLeft) boat.x -= boat.speed;
     if (keys.ArrowRight) boat.x += boat.speed;
 
-    // Pond boundaries
     boat.x = Math.max(25, Math.min(canvas.width - 25, boat.x));
     boat.y = Math.max(25, Math.min(canvas.height - 25, boat.y));
 }
@@ -236,11 +252,11 @@ function updateObstacles() {
     });
 }
 
-// COLLISION DETECTION
+// CHECK OBSTACLE COLLISION
 function checkCollision() {
     if (invincible) return;
 
-    obstacles.forEach(obstacle => {
+    for (const obstacle of obstacles) {
         const boatLeft = boat.x - boat.width / 2;
         const boatRight = boat.x + boat.width / 2;
         const boatTop = boat.y - boat.height / 2;
@@ -252,7 +268,7 @@ function checkCollision() {
             boatBottom > obstacle.y &&
             boatTop < obstacle.y + obstacle.height;
 
-        if (hit && !invincible) {
+        if (hit) {
             lives--;
             livesDisplay.textContent = lives;
 
@@ -261,14 +277,14 @@ function checkCollision() {
                 return;
             }
 
-            // Move boat back to starting position
             boat.x = 55;
             boat.y = 55;
 
             invincible = true;
             invincibleFrames = 70;
+            break;
         }
-    });
+    }
 }
 
 // INVINCIBILITY
@@ -282,12 +298,40 @@ function updateInvincibility() {
     }
 }
 
+// PHASE 17 - COLLECT COINS
+function collectCoins() {
+    coins.forEach(coin => {
+        if (coin.collected) return;
+
+        const distance = Math.hypot(
+            boat.x - coin.x,
+            boat.y - coin.y
+        );
+
+        if (distance < 27) {
+            coin.collected = true;
+            score += 10;
+
+            scoreDisplay.textContent = score;
+        }
+    });
+
+    // Bonus for collecting all coins
+    const allCollected = coins.every(coin => coin.collected);
+
+    if (allCollected && !bonusAwarded) {
+        score += 20;
+        bonusAwarded = true;
+        scoreDisplay.textContent = score;
+    }
+}
+
 // GOAL CHECK
 function checkGoal() {
-    const dx = boat.x - goal.x;
-    const dy = boat.y - goal.y;
-
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const distance = Math.hypot(
+        boat.x - goal.x,
+        boat.y - goal.y
+    );
 
     if (distance < goal.radius + 15) {
         endGame(true);
@@ -330,14 +374,7 @@ function drawPond() {
         ctx.fillStyle = "#398b50";
 
         ctx.beginPath();
-        ctx.arc(
-            pad.x,
-            pad.y,
-            25,
-            0.3,
-            Math.PI * 1.9
-        );
-
+        ctx.arc(pad.x, pad.y, 25, 0.3, Math.PI * 1.9);
         ctx.lineTo(pad.x, pad.y);
         ctx.fill();
     });
@@ -392,6 +429,36 @@ function drawObstacles() {
     });
 }
 
+// DRAW COINS
+function drawCoins() {
+    coins.forEach(coin => {
+        if (coin.collected) return;
+
+        // Coin glow
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 215, 0, 0.2)";
+        ctx.fill();
+
+        // Coin body
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffd700";
+        ctx.fill();
+
+        ctx.strokeStyle = "#b8860b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Coin symbol
+        ctx.fillStyle = "#8b5a00";
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("$", coin.x, coin.y);
+    });
+}
+
 // DRAW GOAL
 function drawGoal() {
     ctx.fillStyle = "rgba(164,232,91,0.25)";
@@ -409,8 +476,9 @@ function drawGoal() {
     ctx.fillStyle = "#145c46";
     ctx.font = "bold 13px Arial";
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
-    ctx.fillText("GOAL", goal.x, goal.y + 5);
+    ctx.fillText("GOAL", goal.x, goal.y);
 }
 
 // DRAW BOAT
@@ -469,16 +537,18 @@ function gameLoop() {
     if (!gameRunning) return;
 
     updateInvincibility();
+    collectCoins();
     checkGoal();
 
     if (!gameRunning) return;
 
     drawPond();
     drawGoal();
+    drawCoins();
     drawObstacles();
     drawBoat();
 
     animationFrame = requestAnimationFrame(gameLoop);
 }
 
-console.log("Tilt Clockwork Ponds - Game Ready!");
+console.log("Phase 17: Coin Collection and Score System Loaded!");
